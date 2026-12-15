@@ -18,8 +18,8 @@
 <li><strong>E-mail</strong> da conta;</li>
 <li><strong>Senha</strong> guardada só como hash Argon2id — ninguém, nem a gente, consegue ler sua senha;</li>
 <li><strong>Times salvos</strong> (nome do time e os Pokémon escolhidos);</li>
-<li><strong>Sessão</strong>: um cookie de login (httpOnly) com validade de 7 dias; no servidor guardamos só um código derivado dele, não o cookie em si. Para você reconhecer seus aparelhos, guardamos também a descrição do navegador (user-agent) e os horários de entrada/último uso de cada sessão — dá para encerrar qualquer uma na página <a href="/login.html">Entrar</a>;</li>
-<li><strong>2FA (opcional)</strong>: se você ativar a verificação em duas etapas, guardamos a chave do app autenticador e os códigos de recuperação só como hash;</li>
+<li><strong>Sessão</strong>: um cookie de login (httpOnly) com validade de 7 dias e 48 horas sem uso; no servidor guardamos só um código derivado dele, não o cookie em si. Para você reconhecer seus aparelhos, guardamos também a descrição do navegador (user-agent) e os horários de entrada/último uso de cada sessão — dá para encerrar qualquer uma na página <a href="/login.html">Entrar</a>;</li>
+<li><strong>2FA (opcional)</strong>: se você ativar a verificação em duas etapas, guardamos a chave do app autenticador criptografada e os códigos de recuperação só como hash;</li>
 <li><strong>E-mails transacionais</strong>: confirmação de e-mail e recuperação de senha usam links de uso único com validade curta; no servidor guardamos só um código derivado do link.</li>
 </ul>
 <p>O cookie de sessão é essencial para o login e é o único cookie do
@@ -39,10 +39,13 @@ das requisições (sem senha e sem token) para operação e segurança.</p>
 <p>Você pode <strong>exportar seus dados</strong> (conta, sessões e times em
 JSON) e <strong>excluir sua conta</strong> a qualquer momento na página
 <a href="/login.html">Entrar</a> — a exclusão apaga e-mail, senha, sessões,
-2FA e todos os times salvos, sem volta. Sessões expiram em 7 dias e
-links de e-mail em até 24 horas. Backups do banco são mantidos por
-tempo limitado para recuperação de falhas e depois descartados; uma
-conta excluída some também dos backups ao fim desse ciclo. Para pedir
+2FA e todos os times salvos, sem volta. Sessões expiram em 7 dias
+(ou 48 horas sem uso) e links de e-mail em até 24 horas. Backups do
+banco são mantidos por tempo limitado (padrão: os 7 mais recentes)
+para recuperação de falhas e depois descartados; backups novos já
+nascem sem os dados de contas excluídas, e os antigos somem ao fim
+desse ciclo. Conta que nunca confirma o e-mail em 7 dias (com a
+confirmação ativa) é apagada automaticamente. Para pedir
 acesso, correção ou qualquer direito da LGPD, fale com o responsável:
 <a href="mailto:contatomiguelwanzeler@gmail.com">contatomiguelwanzeler@gmail.com</a>.</p>
 <h2>Segurança</h2>

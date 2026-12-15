@@ -18,6 +18,7 @@ def cliente(tmp_path, monkeypatch):
     for chave in ("RAILWAY_ENVIRONMENT", "RAILWAY_PUBLIC_DOMAIN",
                   "POKEGG_TRUST_PROXY", "POKEGG_ENV"):
         monkeypatch.delenv(chave, raising=False)
+    monkeypatch.setenv("POKEGG_ENV", "development")
     seguranca.limpar_janelas()
     with TestClient(main.app) as c:
         yield c
@@ -25,8 +26,10 @@ def cliente(tmp_path, monkeypatch):
 
 
 def cadastrar(cliente, email="miguel@teste.com", senha="senha-forte-123"):
-    return cliente.post("/api/auth/cadastro",
+    resp = cliente.post("/api/auth/cadastro",
                         json={"email": email, "senha": senha})
+    cliente.post("/api/auth/login", json={"email": email, "senha": senha})
+    return resp
 
 
 def test_422_nao_ecoa_senha(cliente):
@@ -48,11 +51,12 @@ def test_corpo_grande_demais_413_com_headers(cliente):
 def test_trava_por_conta_no_login(cliente):
     cadastrar(cliente)
     cliente.post("/api/auth/logout")
+    seguranca.limpar_rate_limit()
     for _ in range(10):
         r = cliente.post("/api/auth/login", json={
             "email": "miguel@teste.com", "senha": "errada-12345"})
         assert r.status_code == 401
-    seguranca._janelas.clear()  # simula IPs distribuídos
+    seguranca.limpar_rate_limit()  # IPs novos; trava por conta fica
     r = cliente.post("/api/auth/login", json={
         "email": "miguel@teste.com", "senha": "senha-forte-123"})
     assert r.status_code == 429

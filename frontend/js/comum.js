@@ -59,7 +59,9 @@ async function api(caminho, opcoes) {
   if (!resp.ok) {
     let detalhe = "";
     try { detalhe = (await resp.json()).detail || ""; } catch { /* sem corpo JSON */ }
-    throw new Error(detalhe || `HTTP ${resp.status}`);
+    const erro = new Error(detalhe || `HTTP ${resp.status}`);
+    erro.status = resp.status;
+    throw erro;
   }
   return resp.json();
 }

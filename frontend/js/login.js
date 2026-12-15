@@ -20,33 +20,73 @@ function alternar() {
   $("#alternar").textContent = modo === "login"
     ? "Não tem conta? Criar conta" : "Já tem conta? Entrar";
   $("#senha").autocomplete = modo === "login" ? "current-password" : "new-password";
+  $("#senha").minLength = modo === "login" ? 8 : 10;
+  $("#rotulo-senha").textContent = modo === "login"
+    ? "Senha" : "Senha (mínimo 10 caracteres, sem ser seu e-mail)";
   $("#erro").textContent = "";
 }
 $("#alternar").addEventListener("click", (ev) => { ev.preventDefault(); alternar(); });
+
+async function tentarEntrar(email, senha) {
+  const dados = await postJson("/api/auth/login", { email, senha });
+  if (dados.precisa_2fa) {
+    desafio2fa = dados.desafio;
+    $("#form-conta").hidden = true;
+    $("#form-2fa-login").hidden = false;
+    $("#codigo-login").focus();
+    return;
+  }
+  location.href = "/time.html";
+}
 
 $("#form-conta").addEventListener("submit", async (ev) => {
   ev.preventDefault();
   $("#erro").textContent = "";
   $("#enviar").disabled = true;
   $("#enviar").textContent = modo === "login" ? "Entrando…" : "Criando conta…";
+  const email = $("#email").value;
+  const senha = $("#senha").value;
   try {
-    const dados = await postJson(`/api/auth/${modo}`,
-      { email: $("#email").value, senha: $("#senha").value });
-    if (dados.precisa_2fa) {
-      desafio2fa = dados.desafio;
-      $("#form-conta").hidden = true;
-      $("#form-2fa-login").hidden = false;
-      $("#codigo-login").focus();
+    if (modo === "cadastro") {
+      // Cadastro não cria sessão nem diz se o e-mail já tinha conta
+      // (anti-enumeração). Em seguida tentamos entrar: conta nova sem
+      // confirmação pendente entra direto; com confirmação ativa, o
+      // login pede o link do e-mail; e-mail que já tinha conta só
+      // entra se a senha for a da conta existente.
+      await postJson("/api/auth/cadastro",
+        { email, senha, website: $("#website").value });
+      try {
+        await tentarEntrar(email, senha);
+      } catch (e) {
+        if (e.status === 403) {
+          aviso("Conta criada. Confirme seu e-mail pelo link que "
+            + "enviamos e depois entre. Não chegou? Reenvia abaixo.");
+          $("#reenviar-publico").hidden = false;
+        } else {
+          aviso("Se esse e-mail ainda não tinha conta, ela foi criada. "
+            + "Agora entra com seu e-mail e senha — se já tinha conta, "
+            + "usa a senha dela ou recupera em \"Esqueci minha senha\".");
+          if (modo === "cadastro") alternar();
+        }
+      }
       return;
     }
-    location.href = "/time.html";
+    await tentarEntrar(email, senha);
   } catch (e) {
     $("#erro").textContent = e.message;
+    if (e.status === 403) $("#reenviar-publico").hidden = false;
     $("#senha").setAttribute("aria-invalid", "true");
   } finally {
     $("#enviar").disabled = false;
     $("#enviar").textContent = modo === "login" ? "Entrar" : "Criar conta";
   }
+});
+
+$("#reenviar-publico").addEventListener("click", async () => {
+  const dados = await postJson("/api/auth/reenviar-confirmacao",
+    { email: $("#email").value }).catch(() => null);
+  aviso(dados ? dados.detail
+    : "Não deu para pedir agora. Tenta de novo em instantes.");
 });
 
 $("#form-2fa-login").addEventListener("submit", async (ev) => {
@@ -171,8 +211,10 @@ $("#exportar").addEventListener("click", async () => {
 });
 
 $("#reenviar-confirmacao").addEventListener("click", async () => {
-  await postJson("/api/auth/reenviar-confirmacao", {}).catch(() => {});
-  aviso("Se o e-mail ainda não estiver confirmado, um novo link foi enviado.");
+  const dados = await postJson("/api/auth/reenviar-confirmacao", {})
+    .catch(() => null);
+  aviso(dados ? dados.detail
+    : "Não deu para pedir agora. Tenta de novo em instantes.");
 });
 
 async function carregarConta() {
@@ -181,8 +223,14 @@ async function carregarConta() {
     $("#meu-email").textContent = eu.email;
     $("#minha-conta").hidden = false;
     $("#status-email").textContent = eu.email_confirmado
-      ? "E-mail confirmado." : "E-mail ainda não confirmado — confere sua caixa de entrada.";
-    $("#reenviar-confirmacao").hidden = eu.email_confirmado;
+      ? "E-mail confirmado."
+      : eu.confirmacao_email_ativa
+        ? "E-mail ainda não confirmado — confere sua caixa de entrada."
+        : "E-mail ainda não confirmado: a confirmação por e-mail ainda "
+          + "não está ativa no PokeGG, então confira se digitou certo — "
+          + "sem ela, esquecer a senha pode significar perder a conta.";
+    $("#reenviar-confirmacao").hidden =
+      eu.email_confirmado || !eu.confirmacao_email_ativa;
     $("#status-2fa").textContent = eu.dois_fatores_ativo
       ? "2FA ativo: o login pede o código do app autenticador."
       : "2FA desligado. Ativar protege a conta mesmo se a senha vazar.";

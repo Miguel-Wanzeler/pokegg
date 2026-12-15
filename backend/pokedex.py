@@ -99,16 +99,59 @@ def _cache_fresco(nome):
     return None
 
 
+_SLUG_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
+_CAMPOS_POKE = {"id", "nome", "tipos", "stats", "total_stats",
+                "habilidades", "sprite", "altura_m", "peso_kg"}
+
+
+def _numero(valor, minimo, maximo):
+    return (isinstance(valor, (int, float))
+            and not isinstance(valor, bool)
+            and minimo <= valor <= maximo)
+
+
 def poke_valido(poke):
-    return (isinstance(poke, dict)
-            and isinstance(poke.get("nome"), str) and poke["nome"]
-            and isinstance(poke.get("id"), int)
-            and isinstance(poke.get("tipos"), list)
-            and 1 <= len(poke["tipos"]) <= 2
-            and all(t in _TIPOS for t in poke["tipos"])
-            and isinstance(poke.get("stats"), dict)
-            and _STATS <= set(poke["stats"])
-            and all(isinstance(poke["stats"][s], (int, float)) for s in _STATS))
+    """Validação COMPLETA da entrada (seed/cache/rede): todos os
+    campos que lógica e front consomem, com tipo e faixa plausível.
+    Entrada envenenada/corrompida é descartada inteira, nunca quebra
+    counter/time nem vaza campo arbitrário para a página."""
+    if not isinstance(poke, dict) or set(poke) != _CAMPOS_POKE:
+        return False
+    if not isinstance(poke["id"], int) or isinstance(poke["id"], bool) \
+            or not 1 <= poke["id"] <= 20000:
+        return False
+    if not isinstance(poke["nome"], str) or len(poke["nome"]) > 40 \
+            or not _SLUG_RE.match(poke["nome"]):
+        return False
+    tipos = poke["tipos"]
+    if not isinstance(tipos, list) or not 1 <= len(tipos) <= 2 \
+            or len(set(tipos)) != len(tipos) \
+            or not all(t in _TIPOS for t in tipos):
+        return False
+    stats = poke["stats"]
+    if not isinstance(stats, dict) or set(stats) != _STATS \
+            or not all(isinstance(v, int) and not isinstance(v, bool)
+                       and 1 <= v <= 255 for v in stats.values()):
+        return False
+    if poke["total_stats"] != sum(stats.values()):
+        return False
+    habilidades = poke["habilidades"]
+    if not isinstance(habilidades, list) or len(habilidades) > 4:
+        return False
+    for habilidade in habilidades:
+        if not isinstance(habilidade, dict) \
+                or set(habilidade) != {"nome", "oculta"} \
+                or not isinstance(habilidade["nome"], str) \
+                or not _SLUG_RE.match(habilidade["nome"]) \
+                or not isinstance(habilidade["oculta"], bool):
+            return False
+    sprite = poke["sprite"]
+    if sprite is not None and not (
+            isinstance(sprite, str) and len(sprite) <= 300
+            and _host_permitido(sprite, {"raw.githubusercontent.com"})):
+        return False
+    return (_numero(poke["altura_m"], 0.1, 100)
+            and _numero(poke["peso_kg"], 0.1, 10000))
 
 
 def resumir_pokemon(bruto):
@@ -136,10 +179,26 @@ def resumir_tipo(bruto):
 
 
 def _chart_valido(chart):
-    return (isinstance(chart, dict) and set(chart) == _TIPOS and all(
-        isinstance(v, dict)
-        and all(isinstance(v.get(k), list) for k in ("dobro", "metade", "sem_efeito"))
-        for v in chart.values()))
+    """Chart completo: os 18 tipos, listas só de tipos válidos, sem
+    duplicata e sem contradição (um tipo não pode ser dobro E metade
+    contra o mesmo defensor)."""
+    if not isinstance(chart, dict) or set(chart) != _TIPOS:
+        return False
+    for relacao in chart.values():
+        if not isinstance(relacao, dict) \
+                or set(relacao) != {"dobro", "metade", "sem_efeito"}:
+            return False
+        vistos = []
+        for chave in ("dobro", "metade", "sem_efeito"):
+            lista = relacao[chave]
+            if not isinstance(lista, list) \
+                    or not all(t in _TIPOS for t in lista) \
+                    or len(set(lista)) != len(lista):
+                return False
+            vistos += lista
+        if len(set(vistos)) != len(vistos):
+            return False
+    return True
 
 
 _cliente_http = None

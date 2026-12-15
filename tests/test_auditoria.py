@@ -26,6 +26,7 @@ def cliente(tmp_path, monkeypatch):
                   "POKEGG_EXIGIR_EMAIL_CONFIRMADO", "POKEGG_SMTP_HOST",
                   "POKEGG_SMTP_FROM", "POKEGG_PUBLIC_URL"):
         monkeypatch.delenv(chave, raising=False)
+    monkeypatch.setenv("POKEGG_ENV", "development")
     seguranca.limpar_janelas()
     with TestClient(main.app) as c:
         yield c
@@ -33,13 +34,17 @@ def cliente(tmp_path, monkeypatch):
 
 
 def cadastrar(cliente, email="miguel@teste.com", senha=SENHA):
-    return cliente.post("/api/auth/cadastro",
+    resp = cliente.post("/api/auth/cadastro",
                         json={"email": email, "senha": senha})
+    cliente.post("/api/auth/login", json={"email": email, "senha": senha})
+    return resp
 
 
 def test_cookie_host_prefix_em_https(cliente, monkeypatch):
     monkeypatch.setenv("POKEGG_COOKIE_SECURE", "1")
-    resp = cadastrar(cliente)
+    cadastrar(cliente)
+    resp = cliente.post("/api/auth/login", json={
+        "email": "miguel@teste.com", "senha": SENHA})
     cookie = resp.headers["set-cookie"]
     assert "__Host-pokegg_sessao=" in cookie
     assert "Secure" in cookie and "HttpOnly" in cookie
@@ -77,11 +82,12 @@ def test_senha_comum_e_troca_igual_recusadas(cliente):
 
 def test_trava_progressiva_tambem_na_confirmacao_de_senha(cliente):
     cadastrar(cliente)
+    seguranca.limpar_rate_limit()
     for _ in range(10):
         r = cliente.request("DELETE", "/api/auth/conta",
                             json={"senha": "errada-12345"})
         assert r.status_code == 401
-    seguranca._janelas.clear()  # simula IPs distribuídos
+    seguranca.limpar_rate_limit()  # IPs novos; trava por conta fica
     r = cliente.request("DELETE", "/api/auth/conta", json={"senha": SENHA})
     assert r.status_code == 429  # trava por conta, não só por IP
     assert cliente.get("/api/auth/eu").status_code == 200
@@ -112,7 +118,8 @@ def test_sessoes_listar_e_revogar(cliente):
     assert cliente.delete("/api/auth/sessoes/0123456789abcdef").status_code == 404
 
 
-def test_2fa_totp_completo_com_anti_replay_e_recuperacao(cliente):
+def test_2fa_totp_completo_com_anti_replay_e_recuperacao(cliente, monkeypatch):
+    monkeypatch.setitem(seguranca.LIMITES, "auth", (100, 300))
     cadastrar(cliente)
     assert cliente.post("/api/auth/2fa/iniciar",
                         json={"senha": "errada-12345"}).status_code == 401
@@ -179,20 +186,46 @@ def test_recuperacao_e_confirmacao_com_provedor(cliente, monkeypatch):
                         lambda email, token: enviados.update(confirmacao=token))
     monkeypatch.setattr(email_envio, "enviar_recuperacao",
                         lambda email, token: enviados.update(recuperacao=token))
-    resp = cadastrar(cliente)
-    assert resp.json()["email_confirmado"] is False
-    assert cliente.get("/api/auth/eu").json()["email_confirmado"] is False
+    monkeypatch.setattr(email_envio, "enviar_aviso_cadastro_existente",
+                        lambda email: enviados.update(aviso=email))
+    # Cadastro com provedor: sem sessão; login barrado até confirmar.
+    resp = cliente.post("/api/auth/cadastro", json={
+        "email": "miguel@teste.com", "senha": SENHA})
+    assert resp.status_code == 201 and "set-cookie" not in resp.headers
+    login = cliente.post("/api/auth/login", json={
+        "email": "miguel@teste.com", "senha": SENHA})
+    assert login.status_code == 403
+    assert cliente.get("/api/auth/eu").status_code == 401
+    # Reenvio público genérico (mesma resposta p/ e-mail sem conta).
+    r1 = cliente.post("/api/auth/reenviar-confirmacao",
+                      json={"email": "miguel@teste.com"})
+    r2 = cliente.post("/api/auth/reenviar-confirmacao",
+                      json={"email": "ninguem@teste.com"})
+    assert r1.status_code == r2.status_code == 202
+    assert r1.json() == r2.json()
     r = cliente.post("/api/auth/confirmar-email",
                      json={"token": enviados["confirmacao"]})
     assert r.status_code == 200
-    assert cliente.get("/api/auth/eu").json()["email_confirmado"] is True
     # Token de confirmação é uso único.
     assert cliente.post("/api/auth/confirmar-email",
                         json={"token": enviados["confirmacao"]}).status_code == 400
-    # Recuperação: resposta igual p/ conta inexistente, token uso único,
-    # sessões revogadas e senha nova valendo.
+    # Confirmado: login libera sessão.
+    assert cliente.post("/api/auth/login", json={
+        "email": "miguel@teste.com", "senha": SENHA}).status_code == 200
+    assert cliente.get("/api/auth/eu").json()["email_confirmado"] is True
+    # Cadastro duplicado: resposta idêntica, dono avisado por e-mail.
+    dup = cliente.post("/api/auth/cadastro", json={
+        "email": "miguel@teste.com", "senha": "outra-senha-456"})
+    assert dup.status_code == 201 and dup.json() == resp.json()
+    assert enviados.get("aviso") == "miguel@teste.com"
+    # Recuperação: token uso único, sessões revogadas, senha nova vale.
     cliente.post("/api/auth/recuperar-senha", json={"email": "miguel@teste.com"})
     token = enviados["recuperacao"]
+    # Senha igual/derivada do e-mail é recusada SEM gastar o token.
+    assert cliente.post("/api/auth/redefinir-senha", json={
+        "token": token, "nova_senha": "miguel@teste.com"}).status_code == 422
+    assert cliente.post("/api/auth/redefinir-senha", json={
+        "token": token, "nova_senha": "miguel-123456"}).status_code == 422
     r = cliente.post("/api/auth/redefinir-senha",
                      json={"token": token, "nova_senha": "outra-senha-456"})
     assert r.status_code == 200

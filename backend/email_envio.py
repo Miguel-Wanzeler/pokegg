@@ -1,15 +1,19 @@
 """Envio de e-mail (confirmação/recuperação) pronto para provedor.
 
-Sem credencial configurada, NADA é enviado e os fluxos respondem de
-forma genérica (o site funciona igual, só sem confirmação/recuperação
-por e-mail). Para ligar, defina no ambiente do servidor (Railway):
+Sem credencial configurada, NADA é enviado e nada é simulado: os
+fluxos respondem de forma genérica e a conta nasce não confirmada
+(mitigação honesta no cadastro/login, ver main.py). Para ligar com
+provedor gratuito, o passo a passo do que o Miguel cadastra está em
+docs/EMAIL.md. Resumo — preset preenche host/porta/usuário:
 
+  POKEGG_EMAIL_PROVIDER=resend    (ou brevo; vazio = SMTP manual)
   POKEGG_PUBLIC_URL=https://pokegg-production.up.railway.app
+  POKEGG_SMTP_PASSWORD=...        (Resend: API key; Brevo: SMTP key)
+  POKEGG_SMTP_FROM=PokeGG <conta@seudominio.example>
+  POKEGG_SMTP_USER=...            (Brevo: e-mail da conta; Resend: fixo)
+  # SMTP manual (sem preset):
   POKEGG_SMTP_HOST=smtp.provedor.example
   POKEGG_SMTP_PORT=587            (587 STARTTLS ou 465 com POKEGG_SMTP_SSL=1)
-  POKEGG_SMTP_USER=...            (opcional se o relay não pede login)
-  POKEGG_SMTP_PASSWORD=...        (segredo: só no ambiente, nunca no git)
-  POKEGG_SMTP_FROM=PokeGG <conta@seudominio.example>
 
 Links levam o token no FRAGMENTO (#token=...), que o navegador não
 manda ao servidor: token não cai em access log nem em Referer. A
@@ -27,11 +31,23 @@ from urllib.parse import quote, urlparse
 log = logging.getLogger("pokegg.email")
 
 
+# Presets de provedores com plano gratuito (docs/EMAIL.md): só host,
+# porta e usuário padrão — credencial e remetente continuam via env,
+# e nenhum envio acontece sem eles.
+_PRESETS = {
+    "resend": {"host": "smtp.resend.com", "porta": 587, "usuario": "resend"},
+    "brevo": {"host": "smtp-relay.brevo.com", "porta": 587, "usuario": ""},
+}
+
+
 def _config():
-    host = os.environ.get("POKEGG_SMTP_HOST", "").strip()
+    preset = _PRESETS.get(
+        os.environ.get("POKEGG_EMAIL_PROVIDER", "").strip().lower(), {})
+    host = os.environ.get("POKEGG_SMTP_HOST", "").strip() or preset.get("host", "")
     remetente = os.environ.get("POKEGG_SMTP_FROM", "").strip()
     publica = os.environ.get("POKEGG_PUBLIC_URL", "").strip().rstrip("/")
-    usuario = os.environ.get("POKEGG_SMTP_USER", "").strip()
+    usuario = (os.environ.get("POKEGG_SMTP_USER", "").strip()
+               or preset.get("usuario", ""))
     senha = os.environ.get("POKEGG_SMTP_PASSWORD", "")
     if not host or not remetente or not publica:
         return None
@@ -42,9 +58,14 @@ def _config():
     if usuario and not senha:
         return None
     try:
-        porta = int(os.environ.get("POKEGG_SMTP_PORT", "587"))
+        porta = int(os.environ.get("POKEGG_SMTP_PORT", "")
+                    or preset.get("porta", 587))
     except ValueError:
         return None
+    if not 1 <= porta <= 65535:
+        return None
+    if preset and not senha:
+        return None  # preset sem chave não é "configurado": não simula
     return {"host": host, "porta": porta, "remetente": remetente,
             "publica": publica, "usuario": usuario, "senha": senha,
             "ssl": os.environ.get("POKEGG_SMTP_SSL") == "1"}
@@ -117,3 +138,20 @@ def enviar_recuperacao(destino, token):
         "Trocar a senha encerra todas as sessões abertas. "
         "Se não foi você que pediu, ignore este e-mail — sua senha "
         "continua a mesma.\n")
+
+
+def enviar_aviso_cadastro_existente(destino):
+    """Cadastro tentado num e-mail que já tem conta: quem recebe o
+    aviso é o DONO do e-mail, e a resposta HTTP é idêntica à de um
+    cadastro novo (não enumera contas). Sem token: só orienta."""
+    cfg = _config()
+    if not cfg:
+        return False
+    return _despachar(
+        destino, "Tentativa de cadastro no PokeGG com seu e-mail",
+        "Oi! Alguém tentou criar uma conta no PokeGG com este e-mail, "
+        "mas ele já tem conta — nenhuma conta nova foi criada e sua "
+        "senha continua a mesma.\n\n"
+        f"Se foi você e esqueceu a senha, recupere em: "
+        f"{cfg['publica']}/recuperar.html\n"
+        "Se não foi você, pode ignorar este e-mail.\n")

@@ -2,8 +2,11 @@
 
 Rate limit por IP, janela deslizante: API geral generosa, login/cadastro
 restritos, sprite com balde próprio (uma grade de cards pede dezenas de
-imagens de uma vez). Em memória e por instância — várias réplicas
-pediriam edge/Redis. Limites configuráveis por env.
+imagens de uma vez). Os baldes sensíveis (auth/cadastro/e-mail) contam
+no SQLite (auth.rate_limit_permitido): restart não zera o freio e
+réplicas no mesmo volume compartilham; geral/sprite, de volume alto,
+ficam em memória por instância. Cadastro tem ainda teto GLOBAL por
+hora (anti-spam de contas distribuído). Limites configuráveis por env.
 
 Atrás de proxy (Railway), request.client é o proxy: sem confiar nos
 headers do edge todos os visitantes dividiriam o mesmo balde e o login
@@ -64,13 +67,26 @@ _janelas = defaultdict(deque)
 _chamadas = 0
 
 
+# Espelho de auth._SINAIS_PRODUCAO (sem importar auth aqui para não
+# acoplar o middleware): Railway e outros PaaS contam como produção.
+_SINAIS_PRODUCAO = (
+    "RAILWAY_ENVIRONMENT", "RAILWAY_PUBLIC_DOMAIN", "RAILWAY_PROJECT_ID",
+    "RENDER", "RENDER_EXTERNAL_URL", "FLY_APP_NAME", "DYNO",
+    "VERCEL", "VERCEL_ENV", "KOYEB_APP_NAME", "AZURE_APP_SERVICE",
+    "WEBSITE_INSTANCE_ID", "K_SERVICE", "GOOGLE_CLOUD_PROJECT",
+    "ECS_CONTAINER_METADATA_URI",
+)
+
+
 def eh_producao():
-    """Produção = POKEGG_ENV=production ou ambiente Railway detectado.
-    Cookie Secure, confiança no proxy e exigência de segredo de sessão
-    não dependem de lembrar de cada env manual no deploy."""
-    return (os.environ.get("POKEGG_ENV") == "production"
-            or bool(os.environ.get("RAILWAY_ENVIRONMENT")
-                    or os.environ.get("RAILWAY_PUBLIC_DOMAIN")))
+    """Produção = POKEGG_ENV=production ou hospedagem detectada.
+    Cookie Secure e exigência de segredo de sessão não dependem de
+    lembrar de cada env manual no deploy, no Railway ou fora dele.
+    (Confiança no proxy continua só Railway/explícita: cada PaaS tem
+    header próprio, ver ip_do_cliente.)"""
+    if os.environ.get("POKEGG_ENV") == "production":
+        return True
+    return any(os.environ.get(sinal) for sinal in _SINAIS_PRODUCAO)
 
 
 def _balde(caminho):
@@ -90,8 +106,29 @@ def _balde(caminho):
     return "geral"
 
 
+_BALDES_PERSISTENTES = {"auth", "cadastro", "email"}
+
+
 def _permitido(chave, balde):
-    """(permitido, segundos até liberar)."""
+    """(permitido, segundos até liberar). Balde sensível conta no
+    SQLite; se o banco falhar, cai para a memória (freio degradado
+    é melhor que site fora do ar ou sem freio nenhum)."""
+    if balde in _BALDES_PERSISTENTES:
+        try:
+            import auth  # tardio: auth não importa seguranca
+            maximo, janela = LIMITES[balde]
+            if balde == "cadastro":
+                # Teto global anti-spam: botnet trocando de IP não
+                # cria conta sem parar (conta sem e-mail confirmado
+                # nem loga quando há provedor; isto limita o resto).
+                ok, espera = auth.rate_limit_permitido(
+                    "cadastro_global", "global",
+                    _limite("POKEGG_RL_CADASTRO_GLOBAL", 100), 3600)
+                if not ok:
+                    return False, espera
+            return auth.rate_limit_permitido(balde, chave, maximo, janela)
+        except Exception:
+            log.exception("rate limit persistente falhou; usando memória")
     global _chamadas
     maximo, janela = LIMITES[balde]
     agora = time.monotonic()
@@ -117,49 +154,102 @@ def _podar(agora):
             del _janelas[chave]
 
 
+def limpar_rate_limit():
+    """Para testes: zera só o rate limit (memória + banco), sem
+    mexer na trava por conta — simula IPs novos/tempo passando."""
+    _janelas.clear()
+    try:
+        import auth
+        auth.limpar_rate_limit()
+    except Exception:
+        pass
+
+
 def limpar_janelas():
     """Para testes: zera o rate limiting e a trava por conta."""
-    _janelas.clear()
-    _falhas_login.clear()
-    _bloqueio_login.clear()
+    limpar_rate_limit()
+    _falhas_par.clear()
+    _bloqueio_par.clear()
+    _falhas_conta.clear()
+    _bloqueio_conta.clear()
 
 
-# Trava progressiva por conta (além do limite por IP): credential stuffing
-# distribuído encontra barreira mesmo trocando de IP. Chave = hash do
-# e-mail digitado (vale exista ou não a conta: não vaza existência).
-_falhas_login = defaultdict(deque)
-_bloqueio_login = {}
+# Trava progressiva de senha em duas camadas (anti força-bruta sem
+# virar DoS fácil contra a vítima):
+# 1) par (conta, IP): 10 falhas/15min -> aquele IP pausa 15min para
+#    aquela conta. Atacante de um IP só não tranca a vítima, que entra
+#    do IP dela normalmente.
+# 2) conta inteira: 50 falhas/1h somando todos os IPs -> pausa geral
+#    de 15min. Credential stuffing distribuído encontra teto, mas
+#    trancar a vítima custa 50 tentativas/hora ao atacante (e login
+#    certo da vítima zera a contagem).
+# Chaves são hashes (vale exista ou não a conta: não vaza existência).
+# A trava do 2FA é outra, acumulada no banco (auth.py): senha certa
+# não a zera.
+_falhas_par = defaultdict(deque)
+_bloqueio_par = {}
+_falhas_conta = defaultdict(deque)
+_bloqueio_conta = {}
 
 
 def _chave_conta(email):
     return hashlib.sha256(email.encode()).hexdigest()
 
 
-def login_bloqueado(email):
-    return _bloqueio_login.get(_chave_conta(email), 0) > time.monotonic()
+def _chave_par(email, ip):
+    return hashlib.sha256(f"{email}\n{ip}".encode()).hexdigest()
 
 
-def registrar_falha_login(email):
-    chave = _chave_conta(email)
+def login_bloqueado(email, ip=""):
     agora = time.monotonic()
-    if len(_falhas_login) > 10000:  # poda p/ não acumular memória
-        for velha in [k for k, f in _falhas_login.items()
+    if _bloqueio_conta.get(_chave_conta(email), 0) > agora:
+        return True
+    return bool(ip) and _bloqueio_par.get(_chave_par(email, ip), 0) > agora
+
+
+def _podar_falhas(agora):
+    if len(_falhas_par) + len(_falhas_conta) <= 10000:
+        return
+    for mapa, bloqueios in ((_falhas_par, _bloqueio_par),
+                            (_falhas_conta, _bloqueio_conta)):
+        for velha in [k for k, f in mapa.items()
                       if not f or f[-1] < agora - 3600]:
-            del _falhas_login[velha]
-            _bloqueio_login.pop(velha, None)
-    fila = _falhas_login[chave]
-    while fila and fila[0] < agora - 900:
-        fila.popleft()
-    fila.append(agora)
-    if len(fila) >= 10:  # 10 falhas/15min -> pausa de 5min p/ essa conta
-        _bloqueio_login[chave] = agora + 300
-        fila.clear()
+            del mapa[velha]
+            bloqueios.pop(velha, None)
 
 
-def limpar_falhas_login(email):
-    chave = _chave_conta(email)
-    _falhas_login.pop(chave, None)
-    _bloqueio_login.pop(chave, None)
+def registrar_falha_login(email, ip=""):
+    agora = time.monotonic()
+    _podar_falhas(agora)
+    if ip:
+        chave = _chave_par(email, ip)
+        fila = _falhas_par[chave]
+        while fila and fila[0] < agora - 900:
+            fila.popleft()
+        fila.append(agora)
+        if len(fila) >= 10:  # 10 falhas/15min do mesmo IP p/ a conta
+            _bloqueio_par[chave] = agora + 900
+            fila.clear()
+    chave_conta = _chave_conta(email)
+    fila_conta = _falhas_conta[chave_conta]
+    while fila_conta and fila_conta[0] < agora - 3600:
+        fila_conta.popleft()
+    fila_conta.append(agora)
+    if len(fila_conta) >= 50:  # teto distribuído por conta
+        _bloqueio_conta[chave_conta] = agora + 900
+        fila_conta.clear()
+
+
+def limpar_falhas_login(email, ip=""):
+    """Senha certa zera par e conta (a vítima se destranca entrando).
+    NÃO mexe na trava 2FA do banco: ela só zera com código certo."""
+    if ip:
+        chave = _chave_par(email, ip)
+        _falhas_par.pop(chave, None)
+        _bloqueio_par.pop(chave, None)
+    chave_conta = _chave_conta(email)
+    _falhas_conta.pop(chave_conta, None)
+    _bloqueio_conta.pop(chave_conta, None)
 
 
 class LimiteCorpoMiddleware:
