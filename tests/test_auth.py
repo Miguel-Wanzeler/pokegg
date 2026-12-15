@@ -164,12 +164,80 @@ def test_segredo_obrigatorio_em_producao(monkeypatch):
     monkeypatch.delenv("POKEGG_SESSION_SECRET", raising=False)
     with pytest.raises(RuntimeError):
         auth._segredo()
-    monkeypatch.setenv("POKEGG_SESSION_SECRET", "segredo-de-teste")
-    assert auth._segredo() == b"segredo-de-teste"
-    assert os.environ.get("POKEGG_SESSION_SECRET") == "segredo-de-teste"
+    monkeypatch.setenv("POKEGG_SESSION_SECRET", "curto")
+    with pytest.raises(RuntimeError):
+        auth._segredo()
+    monkeypatch.setenv("POKEGG_SESSION_SECRET", "segredo-de-teste-com-mais-de-32-chars")
+    assert auth._segredo() == b"segredo-de-teste-com-mais-de-32-chars"
+    assert os.environ.get("POKEGG_SESSION_SECRET") == "segredo-de-teste-com-mais-de-32-chars"
 
 
 def test_sprite_local_e_meta_sem_url_externa(cliente):
     meta = cliente.get("/api/meta").json()
     assert all(e["sprite"].startswith("/api/sprite/") for e in meta["entradas"])
     assert cliente.get("/api/sprite/99999.png").status_code == 404
+
+
+def test_time_salvo_com_nome_canonico_e_sem_repetir_alias(cliente):
+    cadastrar(cliente)
+    resp = cliente.post("/api/times", json={
+        "nome": "Canonico", "nomes": ["Mr. Mime", "Rotom Wash", "indeedee"]})
+    assert resp.status_code == 201
+    assert resp.json()["nomes"] == ["mr-mime", "rotom-wash", "indeedee-male"]
+    # Mesmo Pokémon por alias também é repetição.
+    resp = cliente.post("/api/times", json={
+        "nome": "Repete", "nomes": ["indeedee", "indeedee-male"]})
+    assert resp.status_code == 422
+    # Ilegal na Regulation não salva.
+    resp = cliente.post("/api/times", json={
+        "nome": "Ilegal", "nomes": ["amoonguss"]})
+    assert resp.status_code == 404
+
+
+def test_limite_de_times_salvos(cliente, monkeypatch):
+    import auth
+    monkeypatch.setattr(auth, "MAX_TIMES_POR_USUARIO", 2)
+    cadastrar(cliente)
+    for i in range(2):
+        resp = cliente.post("/api/times", json={
+            "nome": f"T{i}", "nomes": ["gengar"]})
+        assert resp.status_code == 201
+    resp = cliente.post("/api/times", json={"nome": "T3", "nomes": ["gengar"]})
+    assert resp.status_code == 409
+
+
+def test_cadastro_rejeita_email_e_senha_invalidos(cliente):
+    for email in ("a..b@teste.com", ".a@teste.com", "a@teste", "a b@teste.com"):
+        resp = cliente.post("/api/auth/cadastro",
+                            json={"email": email, "senha": "senha-forte-123"})
+        assert resp.status_code == 422, email
+    resp = cliente.post("/api/auth/cadastro",
+                        json={"email": "a@teste.com", "senha": "        "})
+    assert resp.status_code == 422
+
+
+def test_rate_limit_tem_retry_after_e_sprite_tem_balde_proprio(cliente, monkeypatch):
+    monkeypatch.setitem(seguranca.LIMITES, "auth", (1, 300))
+    cliente.post("/api/auth/login",
+                 json={"email": "a@teste.com", "senha": "senha-errada-1"})
+    resp = cliente.post("/api/auth/login",
+                        json={"email": "a@teste.com", "senha": "senha-errada-1"})
+    assert resp.status_code == 429
+    assert int(resp.headers["retry-after"]) > 0
+    # Sprite não consome o balde geral nem o de auth.
+    assert cliente.get("/api/sprite/99999.png").status_code == 404
+
+
+def test_ip_atras_de_proxy_so_com_confianca(cliente, monkeypatch):
+    from types import SimpleNamespace
+
+    req = SimpleNamespace(
+        headers={"x-forwarded-for": "1.2.3.4, 203.0.113.9"},
+        client=SimpleNamespace(host="10.0.0.1"))
+    monkeypatch.delenv("POKEGG_TRUST_PROXY", raising=False)
+    assert seguranca.ip_do_cliente(req) == "10.0.0.1"
+    monkeypatch.setenv("POKEGG_TRUST_PROXY", "1")
+    # Último salto (o que a borda acrescentou), não o forjável primeiro.
+    assert seguranca.ip_do_cliente(req) == "203.0.113.9"
+    req.headers["x-forwarded-for"] = "lixo"
+    assert seguranca.ip_do_cliente(req) == "10.0.0.1"

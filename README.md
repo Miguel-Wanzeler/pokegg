@@ -21,8 +21,12 @@ e `node --check frontend/js/*.js`.
 ## Arquitetura (igual JungleGG)
 
 - `backend/main.py` — FastAPI: `/api/meta`, `/api/pokemon` (busca `?q=`),
-  `/api/pokemon/{nome}`, `/api/counter/{nome}`, `POST /api/time`, `/api/saude`;
-  serve o front estático.
+  `/api/pokemon/{nome}`, `/api/counter/{nome}`, `POST /api/time`, `/api/saude`,
+  `/api/sprite/{id}.png` e `/api/sprite-animado/{id}.gif` (só ids do roster,
+  cache em disco); serve o front estático, com gzip. Sem `/docs` público.
+  Nome fora do roster da Regulation é 404 em detalhe/counter/time — Pokémon
+  ilegal não entra nem salvo. Busca aceita nome de jogador ("Mr. Mime",
+  "Rotom Wash", "indeedee").
 - `backend/logic.py` — lógica pura e testável: multiplicador de tipo,
   fraquezas/resistências, ranking de counter (STAB super efetivo + resistir
   ao STAB do alvo + velocidade/ataque), análise de time (buracos de tipo e
@@ -30,11 +34,13 @@ e `node --check frontend/js/*.js`.
 - `backend/pokedex.py` — dados da [PokéAPI](https://pokeapi.co) (grátis, sem
   chave) com cache em disco (`backend/data_cache/`, TTL de 7 dias,
   `POKEGG_CACHE_TTL`/`POKEGG_CACHE_DIR`) e seed versionado em
-  `backend/data_seed/` (90 Pokémon do roster + 18 tipos). Ordem de leitura:
-  cache fresco → seed → rede uma vez gravando cache. Visita normal nunca
-  bate na PokéAPI.
-- `backend/roster.json` — roster competitivo de trabalho (não é a lista
-  oficial completa da Regulation; ampliar conferindo a lista oficial).
+  `backend/data_seed/` (288 Pokémon do roster + 18 tipos). Ordem de leitura:
+  seed sobreposto pelo cache fresco → rede só para entrada do roster que
+  faltar, gravando cache. Cache de roster antigo nunca esconde o seed novo
+  nem vaza Pokémon ilegal. Visita normal nunca bate na PokéAPI.
+- `backend/roster.json` — roster completo da Regulation M-D: 254 espécies +
+  34 formas = 288 entradas (fontes e conferência anotadas no arquivo).
+  Mega Evolução é forma de batalha e fica fora; a espécie base está dentro.
 - `backend/meta.json` — meta curado manual (ver abaixo).
 - `backend/auth.py` — login e times salvos em SQLite local
   (`backend/data/pokegg.sqlite3`, fora do git; `POKEGG_DB_PATH` para volume
@@ -44,8 +50,14 @@ e `node --check frontend/js/*.js`.
   Login não vaza se o e-mail existe. Exclusão de conta apaga sessões e times.
 - `backend/seguranca.py` — headers (CSP, HSTS, COOP/CORP, nosniff,
   X-Frame-Options, Referrer-Policy, Permissions-Policy, Cache-Control),
-  rate limiting por IP (API geral 180/min, login 10/5min, cadastro 10/h;
-  em memória por instância) e recusa de POST/DELETE com Origin estranha.
+  rate limiting por IP real do visitante (API geral 180/min,
+  login/excluir conta/trocar senha 10/5min, cadastro 10/h, sprite
+  900/min; em memória por instância, com `Retry-After`, poda de chaves e
+  trava progressiva por conta no login), teto de corpo (413), 422 sem
+  ecoar a senha e recusa de POST/DELETE com Origin estranha. No Railway o
+  X-Forwarded-For do edge é confiável automaticamente
+  (`POKEGG_TRUST_PROXY=1/0` força fora dele); sem isso todos dividiriam o
+  balde do IP do proxy e o login travaria para todo mundo.
 - `frontend/` — HTML/CSS/JS puro, mobile-first, tema escuro estilo JungleGG:
   `index.html` (meta + busca), `pokemon.html`, `counter.html`, `time.html`
   (salvar/abrir/excluir times quando logado; sem conta funciona igual),
@@ -53,7 +65,8 @@ e `node --check frontend/js/*.js`.
   `termos.html`, `.well-known/security.txt`. Sprite externo que falhar cai
   para `img/sem-sprite.svg` (placeholder local).
 - `backend/seed.py` — regenera o seed a partir da PokéAPI
-  (`python backend/seed.py`), ex.: ao ampliar o roster.
+  (`python backend/seed.py`): reaproveita o que já está no seed/cache, só
+  busca o que falta e, se faltar alguém, sai com erro sem sobrescrever.
 
 ## Como atualizar o meta manual
 
@@ -76,16 +89,22 @@ Leitura atual: Regulation M-D (02/12/2026–03/03/2027), números de
 
 Cadastro com e-mail + senha (mín. 8 caracteres) em `/login.html`. Logado, o
 montador ganha "Salvar time" e a lista de times salvos (abrir/excluir, até
-50 por usuário, isolados por conta). **Pendências pré-produção:** confirmação
-de e-mail e recuperação de senha (hoje, perder a senha = perder a conta),
-`POKEGG_SESSION_SECRET` + `POKEGG_COOKIE_SECURE=1` + `POKEGG_ENV=production`
-no servidor (ver `.env.example`), volume persistente para o SQLite, backup do
-banco e CI (Dependabot já configurado em `.github/dependabot.yml`).
+50 por usuário, isolados por conta). Troca de senha e "sair de todos os
+aparelhos" revogam sessões; `GET /api/auth/exportar` entrega conta+times
+(LGPD). **Checklist Railway:** `POKEGG_SESSION_SECRET` forte (mín. 32 —
+sem ele o app **não sobe** no Railway, de propósito),
+`POKEGG_DB_PATH` em volume persistente (+ backup com teste de
+restauração), cache de sprites em volume se quiser persistir.
+`POKEGG_ENV=production`, cookie Secure e confiança no proxy ligam
+sozinhos no Railway (ver `.env.example`). Dependências pinadas + CI
+(pytest + pip-audit) + Dependabot semanal. **Pendências:** confirmação de
+e-mail e recuperação de senha (hoje, perder a senha = perder a conta;
+exige provedor de envio de e-mail).
 
 ## Próximos passos
 
 - Confirmação de e-mail + recuperação de senha.
-- Conferir nome final sem marca registrada e lista oficial do roster M-D.
+- Conferir nome final sem marca registrada.
 - Comparador 1v1 e calculadora de dano simplificada.
 - SEO por Pokémon, Cloudflare Analytics, vídeos curtos de counter.
 - GitHub + deploy (Railway) — dependem de aprovação do Miguel.

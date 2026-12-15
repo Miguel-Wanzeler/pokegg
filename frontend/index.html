@@ -3,15 +3,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PokeGG — Meta do Champions em 30 segundos</title>
 <meta name="description" content="Meta, counter e montador de time do Pokémon Champions em pt-BR. Fan app gratuito, sem afiliação.">
+<meta name="theme-color" content="#0d1117">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/css/style.css"></head><body>
+<a class="pular" href="#conteudo-principal">Pular para o conteúdo</a>
 <header><a class="logo" href="/">Poke<span>GG</span></a>
-<nav><a class="ativo" href="/">Meta</a><a href="/counter.html">Counter</a><a href="/time.html">Montador de time</a></nav></header>
-<main>
+<nav aria-label="Principal"><a class="ativo" href="/">Meta</a><a href="/counter.html">Counter</a><a href="/time.html">Montador de time</a></nav></header>
+<main id="conteudo-principal" tabindex="-1">
 <h1>Meta da Regulation <span id="reg">M-D</span></h1>
 <p class="sub" id="meta-info">Carregando…</p>
-<div class="grade" id="meta"></div>
+<div class="grade" id="meta" aria-live="polite"></div>
 <h2>Buscar Pokémon</h2>
-<input class="busca" id="busca" type="search" placeholder="Ex.: rillaboom, heatran, gengar…" autocomplete="off">
+<label class="sr-only" for="busca">Buscar Pokémon pelo nome</label>
+<input class="busca" id="busca" type="search" placeholder="Ex.: Rillaboom, Heatran, Gengar…" autocomplete="off">
+<p class="sub" id="busca-info" role="status" aria-live="polite"></p>
 <div class="grade" id="lista"></div>
 </main>
 <footer>PokeGG é um fan app gratuito, sem afiliação com Nintendo, Creatures Inc. ou GAME FREAK inc. Pokémon e todos os nomes relacionados são marcas de seus donos. Dados de stats/tipos: PokéAPI. Uso/win rate: leitura manual rotulada na página, não é dado oficial do jogo.

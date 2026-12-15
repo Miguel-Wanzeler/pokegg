@@ -14,11 +14,12 @@ import os
 import re
 import secrets
 import sqlite3
+import threading
 import time
 from pathlib import Path
 
 from argon2 import PasswordHasher
-from argon2.exceptions import VerifyMismatchError
+from argon2.exceptions import VerificationError
 
 BASE = Path(__file__).parent
 log = logging.getLogger("pokegg.auth")
@@ -26,7 +27,9 @@ log = logging.getLogger("pokegg.auth")
 COOKIE = "pokegg_sessao"
 SESSAO_SEGUNDOS = 7 * 24 * 3600
 MAX_TIMES_POR_USUARIO = 50
-EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]{2,}$")
+MAX_SESSOES_POR_USUARIO = 20
+EMAIL_RE = re.compile(r"^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@"
+                      r"[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$")
 
 _hasher = PasswordHasher()  # Argon2id, parâmetros padrão da lib
 # Hash descartável para igualar o tempo de login de e-mail inexistente.
@@ -37,27 +40,70 @@ def caminho_db():
     return Path(os.environ.get("POKEGG_DB_PATH", BASE / "data" / "pokegg.sqlite3"))
 
 
+_avisou_sem_segredo = False
+
+
+def eh_producao():
+    """POKEGG_ENV=production ou Railway detectado (ver seguranca.py)."""
+    return (os.environ.get("POKEGG_ENV") == "production"
+            or bool(os.environ.get("RAILWAY_ENVIRONMENT")
+                    or os.environ.get("RAILWAY_PUBLIC_DOMAIN")))
+
+
 def _segredo():
+    global _avisou_sem_segredo
     segredo = os.environ.get("POKEGG_SESSION_SECRET")
     if segredo:
+        if eh_producao() and len(segredo) < 32:
+            raise RuntimeError(
+                "POKEGG_SESSION_SECRET curto demais para produção (mín. 32)")
         return segredo.encode()
-    if os.environ.get("POKEGG_ENV") == "production":
+    if eh_producao():
         raise RuntimeError("POKEGG_SESSION_SECRET é obrigatório em produção")
-    log.warning("POKEGG_SESSION_SECRET não definido: usando segredo de "
-                "DESENVOLVIMENTO. Defina a variável antes de publicar.")
+    if not _avisou_sem_segredo:
+        _avisou_sem_segredo = True
+        log.warning("POKEGG_SESSION_SECRET não definido: usando segredo de "
+                    "DESENVOLVIMENTO. Defina a variável antes de publicar.")
     return b"dev-inseguro-trocar-em-producao"
+
+
+# Em produção (incl. Railway detectado), sem segredo o app nem sobe —
+# nunca roda com o segredo de desenvolvimento público no repo.
+if eh_producao():
+    _segredo()
 
 
 def _hash_token(token):
     return hmac.new(_segredo(), token.encode(), hashlib.sha256).hexdigest()
 
 
+_schema_pronto = set()
+_schema_lock = threading.Lock()
+
+
 def conectar():
     caminho = caminho_db()
     caminho.parent.mkdir(parents=True, exist_ok=True)
-    con = sqlite3.connect(caminho)
+    # timeout/busy_timeout: escrita concorrente espera em vez de dar
+    # "database is locked" (500) para o usuário.
+    con = sqlite3.connect(caminho, timeout=5)
     con.row_factory = sqlite3.Row
     con.execute("PRAGMA foreign_keys = ON")
+    con.execute("PRAGMA busy_timeout = 5000")
+    chave = str(caminho.resolve())
+    if chave in _schema_pronto:
+        return con
+    with _schema_lock:
+        if chave in _schema_pronto:
+            return con
+        con.execute("PRAGMA journal_mode = WAL")
+        con.execute("PRAGMA synchronous = NORMAL")
+        _criar_schema(con)
+        _schema_pronto.add(chave)
+    return con
+
+
+def _criar_schema(con):
     con.executescript("""
         CREATE TABLE IF NOT EXISTS usuarios (
             id INTEGER PRIMARY KEY,
@@ -79,12 +125,23 @@ def conectar():
             criado_em REAL NOT NULL,
             atualizado_em REAL NOT NULL
         );
+        CREATE INDEX IF NOT EXISTS idx_sessoes_usuario
+            ON sessoes (usuario_id, expira_em);
+        CREATE INDEX IF NOT EXISTS idx_times_usuario
+            ON times (usuario_id, atualizado_em DESC);
     """)
-    return con
+    con.commit()
 
 
 def email_valido(email):
-    return isinstance(email, str) and len(email) <= 254 and bool(EMAIL_RE.match(email))
+    if not isinstance(email, str) or len(email) > 254:
+        return False
+    local, _, dominio = email.partition("@")
+    if (not local or local.startswith(".") or local.endswith(".")
+            or ".." in email or len(local) > 64):
+        return False
+    return bool(EMAIL_RE.match(email)) and "." in dominio \
+        and not dominio.startswith("-") and len(dominio.rsplit(".", 1)[-1]) >= 2
 
 
 def normalizar_email(email):
@@ -116,9 +173,19 @@ def autenticar(email, senha):
         con.close()
     try:
         _hasher.verify(linha["senha_hash"] if linha else _HASH_FALSO, senha)
-    except VerifyMismatchError:
+    except VerificationError:  # senha errada ou hash ilegível: mesmo 401
         return None
-    return linha["id"] if linha else None
+    if not linha:
+        return None
+    if _hasher.check_needs_rehash(linha["senha_hash"]):
+        con = conectar()
+        try:
+            con.execute("UPDATE usuarios SET senha_hash = ? WHERE id = ?",
+                        (_hasher.hash(senha), linha["id"]))
+            con.commit()
+        finally:
+            con.close()
+    return linha["id"]
 
 
 def criar_sessao(usuario_id):
@@ -126,10 +193,21 @@ def criar_sessao(usuario_id):
     agora = time.time()
     con = conectar()
     try:
+        con.execute("BEGIN IMMEDIATE")
         con.execute("DELETE FROM sessoes WHERE expira_em < ?", (agora,))
         con.execute("INSERT INTO sessoes VALUES (?, ?, ?, ?)",
                     (_hash_token(token), usuario_id, agora, agora + SESSAO_SEGUNDOS))
+        # Teto por usuário: login em loop não enche o banco de sessões;
+        # as mais antigas caem (a nova sempre fica).
+        con.execute(
+            """DELETE FROM sessoes WHERE usuario_id = ? AND token_hash NOT IN
+               (SELECT token_hash FROM sessoes WHERE usuario_id = ?
+                ORDER BY criado_em DESC, rowid DESC LIMIT ?)""",
+            (usuario_id, usuario_id, MAX_SESSOES_POR_USUARIO))
         con.commit()
+    except Exception:
+        con.rollback()
+        raise
     finally:
         con.close()
     return token
@@ -161,6 +239,28 @@ def encerrar_sessao(token):
         con.close()
 
 
+def trocar_senha(usuario_id, nova_senha):
+    """Troca a senha e revoga TODAS as sessões (quem chamou emite uma nova)."""
+    con = conectar()
+    try:
+        con.execute("UPDATE usuarios SET senha_hash = ? WHERE id = ?",
+                    (_hasher.hash(nova_senha), usuario_id))
+        con.execute("DELETE FROM sessoes WHERE usuario_id = ?", (usuario_id,))
+        con.commit()
+    finally:
+        con.close()
+
+
+def encerrar_todas_sessoes(usuario_id):
+    """'Sair de todos os aparelhos'."""
+    con = conectar()
+    try:
+        con.execute("DELETE FROM sessoes WHERE usuario_id = ?", (usuario_id,))
+        con.commit()
+    finally:
+        con.close()
+
+
 def excluir_conta(usuario_id):
     con = conectar()
     try:
@@ -171,8 +271,13 @@ def excluir_conta(usuario_id):
 
 
 def _time_dict(linha):
-    return {"id": linha["id"], "nome": linha["nome"],
-            "nomes": json.loads(linha["nomes"]),
+    try:
+        nomes = json.loads(linha["nomes"])
+        if not isinstance(nomes, list):
+            nomes = []
+    except ValueError:
+        nomes = []  # linha corrompida não derruba a listagem inteira
+    return {"id": linha["id"], "nome": linha["nome"], "nomes": nomes,
             "criado_em": linha["criado_em"], "atualizado_em": linha["atualizado_em"]}
 
 
@@ -180,19 +285,26 @@ def salvar_time(usuario_id, nome, nomes):
     """Retorna o time salvo ou None se bateu o limite por usuário."""
     con = conectar()
     try:
+        # BEGIN IMMEDIATE: contar+inserir atômico, senão dois salvamentos
+        # simultâneos furam o limite.
+        con.execute("BEGIN IMMEDIATE")
         total = con.execute("SELECT COUNT(*) c FROM times WHERE usuario_id = ?",
                             (usuario_id,)).fetchone()["c"]
         if total >= MAX_TIMES_POR_USUARIO:
+            con.rollback()
             return None
         agora = time.time()
         cur = con.execute(
             "INSERT INTO times (usuario_id, nome, nomes, criado_em, atualizado_em) "
             "VALUES (?, ?, ?, ?, ?)",
             (usuario_id, nome, json.dumps(nomes), agora, agora))
-        con.commit()
         linha = con.execute("SELECT * FROM times WHERE id = ?",
                             (cur.lastrowid,)).fetchone()
+        con.commit()
         return _time_dict(linha)
+    except Exception:
+        con.rollback()
+        raise
     finally:
         con.close()
 

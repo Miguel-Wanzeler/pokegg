@@ -36,11 +36,11 @@ def fraquezas(tipos_defensor, chart):
 def resumo_defensivo(tipos_defensor, chart):
     f = fraquezas(tipos_defensor, chart)
     return {
-        "fraco_a": [{"tipo": t, "tipo_pt": TIPOS_PT[t], "mult": m}
+        "fraco_a": [{"tipo": t, "tipo_pt": TIPOS_PT.get(t, t), "mult": m}
                     for t, m in sorted(f.items(), key=lambda x: -x[1]) if m > 1],
-        "resiste_a": [{"tipo": t, "tipo_pt": TIPOS_PT[t], "mult": m}
+        "resiste_a": [{"tipo": t, "tipo_pt": TIPOS_PT.get(t, t), "mult": m}
                       for t, m in sorted(f.items(), key=lambda x: x[1]) if 0 < m < 1],
-        "imune_a": [{"tipo": t, "tipo_pt": TIPOS_PT[t], "mult": 0}
+        "imune_a": [{"tipo": t, "tipo_pt": TIPOS_PT.get(t, t), "mult": 0}
                     for t, m in f.items() if m == 0],
     }
 
@@ -76,6 +76,12 @@ def guia_30s(poke, chart):
     }
 
 
+def _pontos_defesa(dano_recebido):
+    """Imunidade vale mais que resistência; x4 machuca mais que x2."""
+    return {0: 18, 0.25: 14, 0.5: 10, 1: 0, 2: -15, 4: -30}.get(
+        dano_recebido, 0)
+
+
 def counters(alvo, candidatos, chart, limite=8):
     """Rankeia counters: bate super efetivo no alvo, resiste ao STAB dele, velocidade/ataque."""
     resultado = []
@@ -88,21 +94,22 @@ def counters(alvo, candidatos, chart, limite=8):
             multiplicador(t, cand["tipos"], chart) for t in alvo["tipos"])
         stats = cand["stats"]
         ataque = max(stats["attack"], stats["special-attack"])
-        score = (melhor_ataque[0] * 30
-                 + (10 if dano_recebido < 1 else 0 if dano_recebido == 1 else -15)
+        score = (melhor_ataque[0] * 30 + _pontos_defesa(dano_recebido)
                  + stats["speed"] / 10 + ataque / 20)
         motivos = []
         if melhor_ataque[0] > 1:
-            motivos.append(f"STAB {TIPOS_PT[melhor_ataque[1]]} bate x{melhor_ataque[0]:g} nele")
-        if dano_recebido < 1:
+            motivos.append(f"STAB {TIPOS_PT.get(melhor_ataque[1], melhor_ataque[1])} bate x{melhor_ataque[0]:g} nele")
+        if dano_recebido == 0:
+            motivos.append("imune ao STAB dele")
+        elif dano_recebido < 1:
             motivos.append("resiste ao STAB dele")
         elif dano_recebido > 1:
-            motivos.append("cuidado: apanha super efetivo dele")
+            motivos.append(f"cuidado: apanha x{dano_recebido:g} do STAB dele")
         if stats["speed"] > alvo["stats"]["speed"]:
             motivos.append(f"mais rápido ({stats['speed']} > {alvo['stats']['speed']} de velocidade base)")
         resultado.append({
             "id": cand.get("id"), "nome": cand["nome"], "tipos": cand["tipos"],
-            "tipos_pt": [TIPOS_PT[t] for t in cand["tipos"]],
+            "tipos_pt": [TIPOS_PT.get(t, t) for t in cand["tipos"]],
             "sprite": cand.get("sprite"), "score": round(score, 1),
             "mult_ataque": melhor_ataque[0],
             "porque": "; ".join(motivos) or "stats sólidos para a troca",
@@ -129,4 +136,6 @@ def analisar_time(time, chart):
                if v["quantos"] >= 3]
     sem_cobertura = [v["tipo_pt"] for v in cobertura.values() if not v["coberto"]]
     return {"tamanho": len(time), "buracos": buracos, "cobertura": cobertura,
-            "alertas": alertas, "sem_cobertura_ofensiva": sem_cobertura}
+            "alertas": alertas, "sem_cobertura_ofensiva": sem_cobertura,
+            "nota": "Cobertura ofensiva conta só STAB (tipo do próprio "
+                    "Pokémon); golpe de cobertura fora do tipo não entra."}

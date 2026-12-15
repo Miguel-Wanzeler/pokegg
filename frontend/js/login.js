@@ -14,6 +14,7 @@ $("#form-conta").addEventListener("submit", async (ev) => {
   ev.preventDefault();
   $("#erro").textContent = "";
   $("#enviar").disabled = true;
+  $("#enviar").textContent = modo === "login" ? "Entrando…" : "Criando conta…";
   try {
     await api(`/api/auth/${modo}`, { method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -21,8 +22,10 @@ $("#form-conta").addEventListener("submit", async (ev) => {
     location.href = "/time.html";
   } catch (e) {
     $("#erro").textContent = e.message;
+    $("#senha").setAttribute("aria-invalid", "true");
   } finally {
     $("#enviar").disabled = false;
+    $("#enviar").textContent = modo === "login" ? "Entrar" : "Criar conta";
   }
 });
 $("#form-excluir").addEventListener("submit", async (ev) => {
