@@ -15,7 +15,7 @@ from fastapi import FastAPI, HTTPException, Path as PathParam
 from fastapi import Query, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.gzip import GZipMiddleware
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -699,6 +699,42 @@ def excluir_time(time_id: IdTime, request: Request):
 def api_nao_encontrada(caminho: str):
     """Rota /api desconhecida responde JSON, não a página estática."""
     return JSONResponse({"detail": "Rota não encontrada"}, status_code=404)
+
+
+# Sitemap/robots: só páginas públicas (sem login, recuperação ou API).
+_PAGINAS_PUBLICAS = ["/", "/counter.html", "/time.html",
+                     "/privacidade.html", "/termos.html"]
+
+
+def _base_publica(request: Request) -> str:
+    base = os.environ.get("POKEGG_BASE_URL", "").strip().rstrip("/")
+    if base.startswith("https://"):
+        return base
+    return str(request.base_url).rstrip("/")
+
+
+@app.get("/sitemap.xml")
+def sitemap(request: Request):
+    from urllib.parse import quote
+    from xml.sax.saxutils import escape as _xml_escape
+    base = _base_publica(request)
+    caminhos = list(_PAGINAS_PUBLICAS)
+    for nome in sorted(dex.roster()):
+        caminhos.append("/pokemon.html?nome=" + quote(str(nome)))
+    urls = "".join(
+        f"<url><loc>{_xml_escape(base + c)}</loc></url>" for c in caminhos)
+    xml = ('<?xml version="1.0" encoding="UTF-8"?>'
+           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+           + urls + "</urlset>")
+    return PlainTextResponse(xml, media_type="application/xml")
+
+
+@app.get("/robots.txt")
+def robots(request: Request):
+    linhas = ["User-agent: *", "Allow: /", "Disallow: /api/",
+              "Disallow: /login.html", "Disallow: /recuperar.html",
+              f"Sitemap: {_base_publica(request)}/sitemap.xml", ""]
+    return PlainTextResponse("\n".join(linhas), media_type="text/plain")
 
 
 @app.get("/")
