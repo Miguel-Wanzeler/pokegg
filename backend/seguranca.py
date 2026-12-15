@@ -34,9 +34,14 @@ from starlette.middleware.base import BaseHTTPMiddleware
 
 log = logging.getLogger("pokegg.seguranca")
 
-CSP = ("default-src 'self'; script-src 'self'; style-src 'self'; "
+# Cloudflare Web Analytics (beacon oficial): script e envio liberados
+# só nos hosts exatos, sem wildcard.
+CSP = ("default-src 'self'; "
+       "script-src 'self' https://static.cloudflareinsights.com/beacon.min.js; "
+       "style-src 'self'; "
        "img-src 'self' data:; "
-       "connect-src 'self'; font-src 'self'; object-src 'none'; "
+       "connect-src 'self' https://cloudflareinsights.com; "
+       "font-src 'self'; object-src 'none'; "
        "base-uri 'self'; frame-ancestors 'none'; form-action 'self'")
 
 

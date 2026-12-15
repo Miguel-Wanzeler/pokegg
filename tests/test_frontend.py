@@ -57,6 +57,33 @@ def test_todas_paginas_com_disclaimer_e_sem_nome_minusculo():
         assert 'lang="pt-BR"' in texto, html.name
 
 
+def test_cloudflare_analytics_snippet_e_csp(cliente):
+    """Beacon oficial em todas as páginas + CSP exata, sem wildcard."""
+    import seguranca
+    snippet = ("<!-- Cloudflare Web Analytics --><script defer "
+               "src='https://static.cloudflareinsights.com/beacon.min.js' "
+               "data-cf-beacon='{\"token\": "
+               "\"51a68c5c7833488abd1bcf1a4608bd09\"}'></script>")
+    paginas = sorted(FRONT.glob("*.html"))
+    assert paginas
+    for html in paginas:
+        assert html.read_text(encoding="utf-8").count(snippet) == 1, html.name
+    diretivas = {}
+    for parte in seguranca.CSP.split(";"):
+        nome, _, fontes = parte.strip().partition(" ")
+        diretivas[nome] = fontes.split()
+    assert diretivas["script-src"] == [
+        "'self'", "https://static.cloudflareinsights.com/beacon.min.js"]
+    assert diretivas["connect-src"] == [
+        "'self'", "https://cloudflareinsights.com"]
+    assert "*" not in seguranca.CSP
+    # O header servido é o mesmo CSP, e a privacidade avisa do analytics.
+    assert cliente.get("/").headers["content-security-policy"] == seguranca.CSP
+    privacidade = (FRONT / "privacidade.html").read_text(encoding="utf-8")
+    assert "Cloudflare Web Analytics" in privacidade
+    assert "sem analytics de terceiros" not in privacidade
+
+
 def test_meta_traz_id_para_sprite_animado(cliente):
     meta = cliente.get("/api/meta").json()
     assert meta["entradas"] and all(e["id"] for e in meta["entradas"])
