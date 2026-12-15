@@ -270,58 +270,120 @@ def _validar_nova_senha(senha, email=""):
         raise HTTPException(422, fraca)
 
 
-def _confirmar_senha(usuario, senha):
+def _confirmar_senha(usuario, senha, request):
     """Step-up (trocar senha/excluir/2FA) com a mesma trava progressiva
     do login: sessão roubada não vira força bruta distribuída na senha."""
-    if seguranca.login_bloqueado(usuario["email"]):
+    ip = seguranca.ip_do_cliente(request)
+    if seguranca.login_bloqueado(usuario["email"], ip):
         raise HTTPException(429, "Muitas tentativas para essa conta. "
                                  "Espera alguns minutos e tenta de novo.")
     if auth.autenticar(usuario["email"], senha) != usuario["id"]:
-        seguranca.registrar_falha_login(usuario["email"])
+        seguranca.registrar_falha_login(usuario["email"], ip)
         raise HTTPException(401, "Senha incorreta.")
-    seguranca.limpar_falhas_login(usuario["email"])
+    seguranca.limpar_falhas_login(usuario["email"], ip)
+
+
+# Domínios de e-mail descartável mais comuns: conta neles não recebe
+# confirmação/recuperação de verdade e é o canal clássico de spam de
+# contas. Lista curta e óbvia (não é blocklist completa; os freios
+# reais são rate limit por IP + teto global + confirmação de e-mail).
+_DOMINIOS_DESCARTAVEIS = {
+    "mailinator.com", "guerrillamail.com", "10minutemail.com",
+    "tempmail.com", "temp-mail.org", "yopmail.com", "throwawaymail.com",
+    "getnada.com", "maildrop.cc", "dispostable.com", "fakeinbox.com",
+    "sharklasers.com", "grr.la", "mintemail.com", "mohmal.com",
+}
+
+
+class CadastroIn(CredenciaisIn):
+    # Honeypot: campo invisível no formulário; humano não preenche,
+    # robô que preenche tudo cai aqui e recebe a resposta genérica
+    # sem conta criada. Não é CAPTCHA (quem lê o front contorna) —
+    # é só uma camada barata junto dos rate limits.
+    website: str = Field(default="", max_length=200)
+
+
+_RESPOSTA_CADASTRO = {
+    "ok": True,
+    "detail": "Se esse e-mail ainda não tinha conta, ela foi criada. "
+              "Se a confirmação por e-mail estiver ativa, confirme pelo "
+              "link enviado antes de entrar; senão, é só entrar com "
+              "e-mail e senha.",
+}
 
 
 @app.post("/api/auth/cadastro", status_code=201)
-def cadastro(corpo: CredenciaisIn, request: Request, resposta: Response):
+def cadastro(corpo: CadastroIn, request: Request):
+    """Cadastro SEM sessão e com resposta idêntica exista ou não a
+    conta (status, corpo e sem cookie): não enumera e-mails.
+    - Com provedor de e-mail: conta nasce não confirmada, link vai
+      para o dono e login só depois de confirmar; e-mail que já tinha
+      conta recebe aviso/recuperação no próprio e-mail.
+    - Sem provedor: nada é enviado nem simulado; a conta nasce NÃO
+      confirmada (honesto) e pode entrar, mas quando o provedor
+      ligar ela terá de confirmar — quem cadastrou e-mail alheio
+      perde o acesso e o dono recupera pela caixa de entrada."""
     email = auth.normalizar_email(corpo.email)
     if not auth.email_valido(email):
         raise HTTPException(422, "E-mail inválido")
     _validar_nova_senha(corpo.senha, email)
-    # Sem provedor de e-mail, conta nasce "confirmada" (não há como
-    # confirmar); com provedor, nasce pendente e o link vai por e-mail.
+    if email.rsplit("@", 1)[-1] in _DOMINIOS_DESCARTAVEIS:
+        raise HTTPException(422, "Use um e-mail permanente: é ele que "
+                                 "recupera sua conta se perder a senha.")
+    if corpo.website.strip():
+        return _RESPOSTA_CADASTRO  # honeypot: finge que deu certo
     provedor = email_envio.configurado()
-    usuario_id = auth.cadastrar(email, corpo.senha,
-                                email_confirmado=not provedor)
+    if provedor:
+        auth.purgar_contas_nao_confirmadas()
+    usuario_id = auth.cadastrar(email, corpo.senha, email_confirmado=False)
     if usuario_id is None:
-        # Genérico de propósito: não confirma se o e-mail já tem conta.
-        raise HTTPException(409, "Não foi possível cadastrar com esses dados. "
-                                 "Se já tiver conta, faça login.")
+        # Já existia: avisa o DONO pelo e-mail (com cooldown anti
+        # spam-bomb), resposta HTTP igual à de cadastro novo.
+        if provedor:
+            conta = auth.conta_por_email(email)
+            if conta and not conta["email_confirmado"]:
+                token = auth.criar_token_email(
+                    conta["id"], "confirmacao", 24 * 3600,
+                    cooldown_segundos=900)
+                if token:
+                    email_envio.enviar_confirmacao(email, token)
+            elif conta:
+                marcador = auth.criar_token_email(
+                    conta["id"], "aviso_cadastro", 3600,
+                    cooldown_segundos=3600)
+                if marcador:
+                    email_envio.enviar_aviso_cadastro_existente(email)
+        return _RESPOSTA_CADASTRO
     if provedor:
         token = auth.criar_token_email(usuario_id, "confirmacao", 24 * 3600)
         if token:
             email_envio.enviar_confirmacao(email, token)
-    _nova_sessao(resposta, request, usuario_id)
-    return {"email": email, "email_confirmado": not provedor}
+    return _RESPOSTA_CADASTRO
 
 
 @app.post("/api/auth/login")
 def login(corpo: CredenciaisIn, request: Request, resposta: Response):
     email = auth.normalizar_email(corpo.email)
-    if seguranca.login_bloqueado(email):
+    ip = seguranca.ip_do_cliente(request)
+    if seguranca.login_bloqueado(email, ip):
         raise HTTPException(429, "Muitas tentativas para essa conta. "
                                  "Espera alguns minutos e tenta de novo.")
     dados = (auth.autenticar_completo(email, corpo.senha)
              if auth.email_valido(email) else None)
     if dados is None:
-        seguranca.registrar_falha_login(email)
+        seguranca.registrar_falha_login(email, ip)
         raise HTTPException(401, "E-mail ou senha incorretos.")
-    seguranca.limpar_falhas_login(email)
-    if (os.environ.get("POKEGG_EXIGIR_EMAIL_CONFIRMADO") == "1"
-            and not dados["email_confirmado"]):
-        # Só depois da senha conferir: não vaza existência p/ terceiros.
+    # Senha certa zera a trava DE SENHA (par/conta). A trava 2FA é do
+    # banco e NÃO zera aqui — era esse o furo do chute distribuído.
+    seguranca.limpar_falhas_login(email, ip)
+    if email_envio.configurado() and not dados["email_confirmado"]:
+        # Sessão só após confirmar o e-mail (quando há provedor para
+        # confirmar). Só depois da senha conferir: não vaza existência
+        # para terceiros. Sem provedor, não há como confirmar, então
+        # a conta não confirmada entra (mitigação no cadastro).
         raise HTTPException(403, "Confirme seu e-mail pelo link que "
-                                 "enviamos antes de entrar.")
+                                 "enviamos antes de entrar. Não chegou? "
+                                 "Pede um novo link abaixo.")
     if dados["totp_ativo"]:
         # Senha ok, mas sessão só depois do código (desafio de 10 min).
         return {"precisa_2fa": True,
@@ -338,16 +400,19 @@ class Login2faIn(BaseModel):
 @app.post("/api/auth/login/2fa")
 def login_2fa(corpo: Login2faIn, request: Request, resposta: Response):
     dono = auth.dados_do_desafio_2fa(corpo.desafio)
-    if dono and seguranca.login_bloqueado(dono["email"]):
-        raise HTTPException(429, "Muitas tentativas para essa conta. "
-                                 "Espera alguns minutos e tenta de novo.")
+    if dono:
+        restante = auth.bloqueio_2fa_restante(dono["id"])
+        if restante:
+            # Trava acumulada por conta (banco): re-login com senha
+            # certa, troca de IP ou restart não zeram o chute de TOTP.
+            raise HTTPException(
+                429, "Muitas tentativas de código para essa conta. "
+                     "Espera alguns minutos e tenta de novo.",
+                headers={"Retry-After": str(restante)})
     usuario_id = auth.consumir_desafio_2fa(corpo.desafio, corpo.codigo)
     if usuario_id is None:
-        if dono:
-            seguranca.registrar_falha_login(dono["email"])
         raise HTTPException(401, "Código inválido ou expirado. "
                                  "Entra de novo com e-mail e senha.")
-    seguranca.limpar_falhas_login(dono["email"])
     _nova_sessao(resposta, request, usuario_id)
     return {"email": dono["email"]}
 
@@ -360,7 +425,7 @@ class TrocarSenhaIn(BaseModel):
 @app.post("/api/auth/trocar-senha")
 def trocar_senha(corpo: TrocarSenhaIn, request: Request, resposta: Response):
     usuario = _usuario_logado(request)
-    _confirmar_senha(usuario, corpo.senha_atual)
+    _confirmar_senha(usuario, corpo.senha_atual, request)
     if corpo.nova_senha == corpo.senha_atual:
         raise HTTPException(422, "A nova senha precisa ser diferente da atual.")
     _validar_nova_senha(corpo.nova_senha, usuario["email"])
@@ -420,6 +485,7 @@ def eu(request: Request):
     usuario = _usuario_logado(request)
     return {"email": usuario["email"],
             "email_confirmado": usuario["email_confirmado"],
+            "confirmacao_email_ativa": email_envio.configurado(),
             "dois_fatores_ativo": usuario["totp_ativo"]}
 
 
@@ -430,7 +496,7 @@ class ExcluirContaIn(BaseModel):
 @app.delete("/api/auth/conta")
 def excluir_conta(corpo: ExcluirContaIn, request: Request, resposta: Response):
     usuario = _usuario_logado(request)
-    _confirmar_senha(usuario, corpo.senha)
+    _confirmar_senha(usuario, corpo.senha, request)
     # Apaga sessões, times, tokens, desafios e códigos junto (cascade).
     auth.excluir_conta(usuario["id"])
     _apagar_cookie(resposta)
@@ -455,7 +521,7 @@ class Desativar2faIn(BaseModel):
 @app.post("/api/auth/2fa/iniciar")
 def iniciar_2fa(corpo: SenhaIn, request: Request):
     usuario = _usuario_logado(request)
-    _confirmar_senha(usuario, corpo.senha)
+    _confirmar_senha(usuario, corpo.senha, request)
     segredo = auth.iniciar_2fa(usuario["id"])
     if segredo is None:
         raise HTTPException(409, "O 2FA já está ativo nessa conta.")
@@ -468,24 +534,28 @@ def iniciar_2fa(corpo: SenhaIn, request: Request):
 @app.post("/api/auth/2fa/confirmar")
 def confirmar_2fa(corpo: CodigoIn, request: Request):
     usuario = _usuario_logado(request)
-    if seguranca.login_bloqueado(usuario["email"]):
-        raise HTTPException(429, "Muitas tentativas para essa conta. "
-                                 "Espera alguns minutos e tenta de novo.")
+    restante = auth.bloqueio_2fa_restante(usuario["id"])
+    if restante:
+        raise HTTPException(429, "Muitas tentativas de código para "
+                                 "essa conta. Espera alguns minutos.",
+                            headers={"Retry-After": str(restante)})
     codigos = auth.confirmar_2fa(usuario["id"], corpo.codigo)
     if codigos is None:
-        seguranca.registrar_falha_login(usuario["email"])
         raise HTTPException(401, "Código inválido. Confere o app "
                                  "autenticador e tenta de novo.")
-    seguranca.limpar_falhas_login(usuario["email"])
     return {"ok": True, "codigos_recuperacao": codigos}
 
 
 @app.post("/api/auth/2fa/desativar")
 def desativar_2fa(corpo: Desativar2faIn, request: Request):
     usuario = _usuario_logado(request)
-    _confirmar_senha(usuario, corpo.senha)
+    _confirmar_senha(usuario, corpo.senha, request)
+    restante = auth.bloqueio_2fa_restante(usuario["id"])
+    if restante:
+        raise HTTPException(429, "Muitas tentativas de código para "
+                                 "essa conta. Espera alguns minutos.",
+                            headers={"Retry-After": str(restante)})
     if not auth.verificar_codigo_2fa(usuario["id"], corpo.codigo):
-        seguranca.registrar_falha_login(usuario["email"])
         raise HTTPException(401, "Código inválido.")
     auth.desativar_2fa(usuario["id"])
     return {"ok": True}
@@ -525,13 +595,19 @@ def recuperar_senha(corpo: EmailIn):
 
 @app.post("/api/auth/redefinir-senha")
 def redefinir_senha(corpo: RedefinirSenhaIn):
-    _validar_nova_senha(corpo.nova_senha)
+    # Valida contra o e-mail DONO do token (sem consumir): senha igual
+    # ao e-mail ou derivada dele é recusada e o link continua válido.
+    _validar_nova_senha(corpo.nova_senha,
+                        auth.email_do_token_email(corpo.token, "recuperacao")
+                        or "")
     usuario_id = auth.consumir_token_email(corpo.token, "recuperacao")
     if usuario_id is None:
         raise HTTPException(400, "Link inválido ou expirado. "
                                  "Pede um novo na página de recuperação.")
-    auth.trocar_senha(usuario_id, corpo.nova_senha)  # revoga sessões
-    auth.marcar_email_confirmado(usuario_id)  # quem abriu o link é o dono
+    # Reset pelo link do e-mail: revoga sessões e zera a trava 2FA
+    # (quem abriu o link provou ser o dono da caixa de entrada).
+    auth.trocar_senha(usuario_id, corpo.nova_senha, limpar_trava_2fa=True)
+    auth.marcar_email_confirmado(usuario_id)
     return {"ok": True}
 
 
@@ -544,15 +620,30 @@ def confirmar_email(corpo: TokenIn):
     return {"ok": True}
 
 
-@app.post("/api/auth/reenviar-confirmacao")
-def reenviar_confirmacao(request: Request):
-    usuario = _usuario_logado(request)
-    if not usuario["email_confirmado"] and email_envio.configurado():
-        token = auth.criar_token_email(
-            usuario["id"], "confirmacao", 24 * 3600, cooldown_segundos=900)
-        if token:
-            email_envio.enviar_confirmacao(usuario["email"], token)
-    return {"ok": True}
+class ReenviarIn(BaseModel):
+    email: str = Field(default="", max_length=254)
+
+
+@app.post("/api/auth/reenviar-confirmacao", status_code=202)
+def reenviar_confirmacao(corpo: ReenviarIn, request: Request):
+    """Reenvia o link de confirmação. Logado, usa a própria conta;
+    deslogado (caso normal: sem confirmar não há sessão), aceita o
+    e-mail e responde SEMPRE igual — exista ou não conta pendente —
+    com cooldown por conta para não virar spam-bomb."""
+    usuario = auth.usuario_da_sessao(_token(request))
+    email = (usuario["email"] if usuario
+             else auth.normalizar_email(corpo.email))
+    if email_envio.configurado() and auth.email_valido(email):
+        conta = auth.conta_por_email(email)
+        if conta and not conta["email_confirmado"]:
+            token = auth.criar_token_email(
+                conta["id"], "confirmacao", 24 * 3600,
+                cooldown_segundos=900)
+            if token:
+                email_envio.enviar_confirmacao(email, token)
+    return {"ok": True,
+            "detail": "Se esse e-mail tiver conta aguardando "
+                      "confirmação, um novo link chega em instantes."}
 
 
 # ---------- times salvos (por usuário) ----------

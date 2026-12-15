@@ -15,6 +15,7 @@ import seguranca  # noqa: E402
 @pytest.fixture()
 def cliente(tmp_path, monkeypatch):
     monkeypatch.setenv("POKEGG_DB_PATH", str(tmp_path / "teste.sqlite3"))
+    monkeypatch.setenv("POKEGG_ENV", "development")
     seguranca.limpar_janelas()
     with TestClient(main.app) as c:
         yield c
@@ -22,13 +23,26 @@ def cliente(tmp_path, monkeypatch):
 
 
 def cadastrar(cliente, email="miguel@teste.com", senha="senha-forte-123"):
-    return cliente.post("/api/auth/cadastro", json={"email": email, "senha": senha})
+    resp = cliente.post("/api/auth/cadastro",
+                        json={"email": email, "senha": senha})
+    cliente.post("/api/auth/login", json={"email": email, "senha": senha})
+    return resp
 
 
 def test_cadastro_login_logout_e_cookie_seguro(cliente):
-    resp = cadastrar(cliente)
-    assert resp.status_code == 201 and resp.json()["email"] == "miguel@teste.com"
-    cookie = resp.headers["set-cookie"]
+    # Cadastro: resposta genérica, SEM sessão (anti-enumeração).
+    resp = cliente.post("/api/auth/cadastro", json={
+        "email": "miguel@teste.com", "senha": "senha-forte-123"})
+    assert resp.status_code == 201 and resp.json()["ok"] is True
+    assert "set-cookie" not in resp.headers
+    assert cliente.get("/api/auth/eu").status_code == 401
+    # Sessão só no login (sem provedor, conta não confirmada entra,
+    # mas o estado honesto é email_confirmado=False).
+    resp = cliente.post("/api/auth/login", json={
+        "email": "miguel@teste.com", "senha": "senha-forte-123"})
+    assert resp.status_code == 200
+    assert resp.json()["email_confirmado"] is False
+    cookie = resp.headers.get("set-cookie", "")
     assert "pokegg_sessao=" in cookie and "HttpOnly" in cookie
     assert "SameSite=lax" in cookie and "Max-Age=604800" in cookie
     assert cliente.get("/api/auth/eu").json()["email"] == "miguel@teste.com"
@@ -50,9 +64,15 @@ def test_login_nao_vaza_existencia_do_email(cliente):
                                json={"email": "ninguem@teste.com", "senha": "senha-errada-1"})
     assert errada.status_code == inexistente.status_code == 401
     assert errada.json() == inexistente.json() == {"detail": "E-mail ou senha incorretos."}
-    # Cadastro duplicado também é genérico.
-    dup = cadastrar(cliente)
-    assert dup.status_code == 409 and "já" not in dup.json()["detail"].split("Se ")[0]
+    # Cadastro duplicado: MESMA resposta do cadastro novo (status,
+    # corpo, sem cookie) — não enumera e-mails cadastrados.
+    dup = cliente.post("/api/auth/cadastro", json={
+        "email": "miguel@teste.com", "senha": "outra-senha-456"})
+    novo = cliente.post("/api/auth/cadastro", json={
+        "email": "nova@teste.com", "senha": "outra-senha-456"})
+    assert dup.status_code == novo.status_code == 201
+    assert dup.json() == novo.json()
+    assert "set-cookie" not in dup.headers
 
 
 def test_validacao_de_credenciais(cliente):

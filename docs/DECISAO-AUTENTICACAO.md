@@ -12,19 +12,27 @@ JWT. Esta é a comparação honesta e a decisão.
 - Token de sessão **opaco**: 256 bits aleatórios (`secrets.token_urlsafe(32)`),
   cookie `__Host-pokegg_sessao` em HTTPS (Secure + Path=/ + sem Domain,
   o que impede subdomínio irmão de plantar o cookie), HttpOnly,
-  SameSite=Lax, validade absoluta de 7 dias, máx. 20 sessões/conta.
+  SameSite=Lax, validade absoluta de 7 dias e idle de 48h sem uso, máx. 20 sessões/conta.
 - No banco vai só o **HMAC-SHA256** do token com segredo do ambiente
-  (`POKEGG_SESSION_SECRET`, obrigatório e ≥32 chars em produção/Railway):
+  (`POKEGG_SESSION_SECRET`, obrigatório e ≥32 chars fora de
+  `POKEGG_ENV=development` explícito — deploy sem segredo em qualquer
+  hospedagem é recusado):
   vazar o banco não entrega sessão utilizável.
 - **Revogação instantânea**: logout, trocar senha, excluir conta,
   "sair de tudo" e revogar um aparelho específico apagam a linha e o
   token morre na hora.
 - Senha Argon2id m=64 MiB, t=3, p=4 (perfil RFC 9106, acima do mínimo
   OWASP m=19 MiB/t=2/p=1), hash falso p/ e-mail inexistente (tempo
-  igual), trava progressiva por conta + rate limit por IP real,
-  teto de hashes simultâneos, senhas comuns recusadas.
+  igual), trava de senha por par (conta, IP) + teto de conta,
+  rate limit por IP real persistido no banco nos baldes sensíveis,
+  teto de hashes simultâneos, senhas novas com mín. 10 e recusadas se
+  comuns/derivadas do e-mail (inclusive no reset).
 - 2FA TOTP opcional (RFC 6238, anti-replay por contador, códigos de
-  recuperação com hash, desafio pós-senha de 10 min/5 tentativas).
+  recuperação com hash, desafio pós-senha de 10 min/5 tentativas,
+  segredo criptografado em repouso e trava acumulada por conta no
+  banco: login com senha certa não zera o chute de código).
+- Cadastro sem sessão e sem enumerar e-mail; com provedor de e-mail
+  ativo, login só após confirmar (docs/EMAIL.md).
 
 ## JWT resolveria o quê aqui?
 
@@ -81,10 +89,13 @@ sessão, então esse fluxo entra sem reescrever o resto.
   confiáveis no ambiente e TCP proxy desligado (rede privada não
   passa pelo edge e pode forjar `X-Real-IP`). `POKEGG_DB_PATH` precisa
   estar em volume persistente e `POKEGG_SESSION_SECRET` forte definido.
-- **Sem captcha**: a defesa é rate limit por IP real + trava por
-  conta; a trava permite a um atacante pausar o login de uma conta
-  específica por 5 min a cada 10 falhas (troca consciente contra
-  credential stuffing). Se houver abuso real, captcha no login é o
+- **Sem captcha pago**: a defesa é rate limit persistente por IP +
+  teto global de cadastros + honeypot + domínios descartáveis
+  recusados + confirmação de e-mail quando o provedor ligar. A trava
+  de senha é por (conta, IP) com teto de conta de 50 falhas/h: um
+  atacante de um IP não tranca a vítima, e trancar custa 50
+  tentativas/h (troca consciente contra credential stuffing e DoS).
+  Se houver abuso real, captcha gratuito (Turnstile/hCaptcha) é o
   próximo passo.
 - **Dependências**: diretas pinadas, Dependabot semanal, CI com
   pytest + pip-audit (limpo em 2026-12-15). Transitivas não estão em

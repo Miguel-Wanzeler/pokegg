@@ -18,11 +18,16 @@ Sem conta, o meta, o counter e o montador continuam funcionando.</p>
   <form id="form-conta">
     <label class="rotulo" for="email">E-mail</label>
     <input id="email" type="email" required maxlength="254" autocomplete="email" class="largura-total">
-    <label class="rotulo" for="senha">Senha (mínimo 8 caracteres)</label>
+    <label class="rotulo" for="senha" id="rotulo-senha">Senha</label>
     <input id="senha" type="password" required minlength="8" maxlength="128"
            autocomplete="current-password" aria-describedby="erro" class="largura-total">
+    <!-- Honeypot anti-robô: invisível para humanos, não preencher. -->
+    <input id="website" name="website" type="text" tabindex="-1"
+           autocomplete="off" aria-hidden="true" class="sr-only">
     <p id="erro" class="fraco" role="alert"></p>
     <button type="submit" id="enviar" class="largura-total">Entrar</button>
+    <p><button type="button" id="reenviar-publico" hidden>
+      Reenviar e-mail de confirmação</button></p>
   </form>
   <form id="form-2fa-login" hidden>
     <p class="sub">Senha conferida. Agora digita o código de 6 dígitos do seu
@@ -50,8 +55,8 @@ Sem conta, o meta, o counter e o montador continuam funcionando.</p>
     <label class="rotulo" for="senha-atual">Senha atual</label>
     <input id="senha-atual" type="password" required maxlength="128"
            autocomplete="current-password" class="largura-total">
-    <label class="rotulo" for="nova-senha">Nova senha (mínimo 8 caracteres)</label>
-    <input id="nova-senha" type="password" required minlength="8" maxlength="128"
+    <label class="rotulo" for="nova-senha">Nova senha (mínimo 10 caracteres)</label>
+    <input id="nova-senha" type="password" required minlength="10" maxlength="128"
            autocomplete="new-password" class="largura-total">
     <p id="erro-trocar" class="fraco" role="alert"></p>
     <p id="ok-trocar" class="sub" role="status"></p>

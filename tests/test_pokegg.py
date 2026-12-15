@@ -97,7 +97,9 @@ def test_resumir_e_buscar_com_mock(tmp_path, monkeypatch):
                        {"base_stat": 50, "stat": {"name": "special-defense"}},
                        {"base_stat": 90, "stat": {"name": "speed"}}],
              "abilities": [{"is_hidden": False, "ability": {"name": "static"}}],
-             "sprites": {"front_default": "x.png", "other": {}}}
+             "sprites": {"front_default":
+                         "https://raw.githubusercontent.com/PokeAPI/sprites/"
+                         "master/sprites/pokemon/25.png", "other": {}}}
     assert resumir_pokemon(bruto)["tipos"] == ["electric"]
     tipo = resumir_tipo({"damage_relations": {
         "double_damage_to": [{"name": "water"}], "half_damage_to": [],
