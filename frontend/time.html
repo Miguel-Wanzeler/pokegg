@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Montador de time — PokeGG</title>
+<meta name="description" content="Monte seu time de até 6 e veja buracos de tipo e cobertura ofensiva.">
+<link rel="stylesheet" href="/css/style.css"></head><body>
+<header><a class="logo" href="/">Poke<span>GG</span></a>
+<nav><a href="/">Meta</a><a href="/counter.html">Counter</a><a class="ativo" href="/time.html">Montador de time</a></nav></header>
+<main>
+<h1>Montador de time</h1>
+<p class="sub">Escolhe até 6. A análise mostra quantos do time são fracos a cada tipo e quais tipos vocês não batem super efetivo com STAB.</p>
+<div class="slots" id="slots"></div>
+<div id="analise"></div>
+<h2>Salvar time</h2>
+<div class="card" id="salvar-card">
+  <p class="sub" id="salvar-aviso">Carregando…</p>
+  <div id="salvar-form" hidden>
+    <label class="rotulo" for="nome-time">Nome do time</label>
+    <input id="nome-time" maxlength="60" placeholder="Ex.: Time da Regulation M-D" style="width:100%">
+    <p id="salvar-erro" class="fraco" role="alert"></p>
+    <button type="button" id="salvar">Salvar time</button>
+  </div>
+</div>
+<h2>Meus times salvos</h2>
+<div id="times-salvos"><p class="sub">Carregando…</p></div>
+</main>
+<footer>PokeGG é um fan app gratuito, sem afiliação com Nintendo, Creatures Inc. ou GAME FREAK inc. Dados: PokéAPI.
+<a href="/privacidade.html">Privacidade</a> · <a href="/termos.html">Termos</a></footer>
+<script src="/js/comum.js"></script><script src="/js/time.js"></script>
+</body></html>

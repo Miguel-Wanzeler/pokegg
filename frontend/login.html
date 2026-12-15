@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entrar — PokeGG</title>
+<meta name="description" content="Entre ou crie conta para salvar seus times do Pokémon Champions.">
+<link rel="stylesheet" href="/css/style.css"></head><body>
+<header><a class="logo" href="/">Poke<span>GG</span></a>
+<nav><a href="/">Meta</a><a href="/counter.html">Counter</a><a href="/time.html">Montador de time</a></nav></header>
+<main>
+<h1 id="titulo">Entrar</h1>
+<p class="sub">Com conta, seus times ficam salvos e você abre de qualquer aparelho.
+Sem conta, o meta, o counter e o montador continuam funcionando.</p>
+<div class="card" style="max-width:420px">
+  <form id="form-conta">
+    <label class="rotulo" for="email">E-mail</label>
+    <input id="email" type="email" required maxlength="254" autocomplete="email" style="width:100%">
+    <label class="rotulo" for="senha">Senha (mínimo 8 caracteres)</label>
+    <input id="senha" type="password" required minlength="8" maxlength="128"
+           autocomplete="current-password" style="width:100%">
+    <p id="erro" class="fraco" role="alert"></p>
+    <button type="submit" id="enviar" style="width:100%">Entrar</button>
+  </form>
+  <p class="sub" style="margin-top:1rem"><a href="#" id="alternar">Não tem conta? Criar conta</a></p>
+</div>
+<div class="card" id="minha-conta" style="max-width:420px;margin-top:1rem" hidden>
+  <h2 style="margin-top:0">Minha conta</h2>
+  <p>Logado como <strong id="meu-email"></strong>.</p>
+  <p><a href="/time.html"><button type="button">Meus times salvos</button></a></p>
+  <h2>Excluir conta</h2>
+  <p class="sub">Apaga a conta, as sessões e todos os times salvos. Não tem volta.</p>
+  <form id="form-excluir">
+    <label class="rotulo" for="senha-excluir">Confirma com sua senha</label>
+    <input id="senha-excluir" type="password" required maxlength="128"
+           autocomplete="current-password" style="width:100%">
+    <p id="erro-excluir" class="fraco" role="alert"></p>
+    <button type="submit" class="perigo">Excluir minha conta</button>
+  </form>
+</div>
+</main>
+<footer>PokeGG é um fan app gratuito, sem afiliação com Nintendo, Creatures Inc. ou GAME FREAK inc.
+<a href="/privacidade.html">Privacidade</a> · <a href="/termos.html">Termos</a></footer>
+<script src="/js/comum.js"></script><script src="/js/login.js"></script>
+</body></html>

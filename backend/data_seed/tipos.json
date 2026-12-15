@@ -1,0 +1,255 @@
+{
+ "normal": {
+  "dobro": [],
+  "metade": [
+   "rock",
+   "steel"
+  ],
+  "sem_efeito": [
+   "ghost"
+  ]
+ },
+ "fire": {
+  "dobro": [
+   "bug",
+   "steel",
+   "grass",
+   "ice"
+  ],
+  "metade": [
+   "rock",
+   "fire",
+   "water",
+   "dragon"
+  ],
+  "sem_efeito": []
+ },
+ "water": {
+  "dobro": [
+   "ground",
+   "rock",
+   "fire"
+  ],
+  "metade": [
+   "water",
+   "grass",
+   "dragon"
+  ],
+  "sem_efeito": []
+ },
+ "electric": {
+  "dobro": [
+   "flying",
+   "water"
+  ],
+  "metade": [
+   "grass",
+   "electric",
+   "dragon"
+  ],
+  "sem_efeito": [
+   "ground"
+  ]
+ },
+ "grass": {
+  "dobro": [
+   "ground",
+   "rock",
+   "water"
+  ],
+  "metade": [
+   "flying",
+   "poison",
+   "bug",
+   "steel",
+   "fire",
+   "grass",
+   "dragon"
+  ],
+  "sem_efeito": []
+ },
+ "ice": {
+  "dobro": [
+   "flying",
+   "ground",
+   "grass",
+   "dragon"
+  ],
+  "metade": [
+   "steel",
+   "fire",
+   "water",
+   "ice"
+  ],
+  "sem_efeito": []
+ },
+ "fighting": {
+  "dobro": [
+   "normal",
+   "rock",
+   "steel",
+   "ice",
+   "dark"
+  ],
+  "metade": [
+   "flying",
+   "poison",
+   "bug",
+   "psychic",
+   "fairy"
+  ],
+  "sem_efeito": [
+   "ghost"
+  ]
+ },
+ "poison": {
+  "dobro": [
+   "grass",
+   "fairy"
+  ],
+  "metade": [
+   "poison",
+   "ground",
+   "rock",
+   "ghost"
+  ],
+  "sem_efeito": [
+   "steel"
+  ]
+ },
+ "ground": {
+  "dobro": [
+   "poison",
+   "rock",
+   "steel",
+   "fire",
+   "electric"
+  ],
+  "metade": [
+   "bug",
+   "grass"
+  ],
+  "sem_efeito": [
+   "flying"
+  ]
+ },
+ "flying": {
+  "dobro": [
+   "fighting",
+   "bug",
+   "grass"
+  ],
+  "metade": [
+   "rock",
+   "steel",
+   "electric"
+  ],
+  "sem_efeito": []
+ },
+ "psychic": {
+  "dobro": [
+   "fighting",
+   "poison"
+  ],
+  "metade": [
+   "steel",
+   "psychic"
+  ],
+  "sem_efeito": [
+   "dark"
+  ]
+ },
+ "bug": {
+  "dobro": [
+   "grass",
+   "psychic",
+   "dark"
+  ],
+  "metade": [
+   "fighting",
+   "flying",
+   "poison",
+   "ghost",
+   "steel",
+   "fire",
+   "fairy"
+  ],
+  "sem_efeito": []
+ },
+ "rock": {
+  "dobro": [
+   "flying",
+   "bug",
+   "fire",
+   "ice"
+  ],
+  "metade": [
+   "fighting",
+   "ground",
+   "steel"
+  ],
+  "sem_efeito": []
+ },
+ "ghost": {
+  "dobro": [
+   "ghost",
+   "psychic"
+  ],
+  "metade": [
+   "dark"
+  ],
+  "sem_efeito": [
+   "normal"
+  ]
+ },
+ "dragon": {
+  "dobro": [
+   "dragon"
+  ],
+  "metade": [
+   "steel"
+  ],
+  "sem_efeito": [
+   "fairy"
+  ]
+ },
+ "dark": {
+  "dobro": [
+   "ghost",
+   "psychic"
+  ],
+  "metade": [
+   "fighting",
+   "dark",
+   "fairy"
+  ],
+  "sem_efeito": []
+ },
+ "steel": {
+  "dobro": [
+   "rock",
+   "ice",
+   "fairy"
+  ],
+  "metade": [
+   "steel",
+   "fire",
+   "water",
+   "electric"
+  ],
+  "sem_efeito": []
+ },
+ "fairy": {
+  "dobro": [
+   "fighting",
+   "dragon",
+   "dark"
+  ],
+  "metade": [
+   "poison",
+   "steel",
+   "fire"
+  ],
+  "sem_efeito": []
+ }
+}

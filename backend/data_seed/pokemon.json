@@ -1,0 +1,2718 @@
+[
+ {
+  "id": 812,
+  "nome": "rillaboom",
+  "tipos": [
+   "grass"
+  ],
+  "stats": {
+   "hp": 100,
+   "attack": 125,
+   "defense": 90,
+   "special-attack": 60,
+   "special-defense": 70,
+   "speed": 85
+  },
+  "total_stats": 530,
+  "habilidades": [
+   {
+    "nome": "overgrow",
+    "oculta": false
+   },
+   {
+    "nome": "grassy-surge",
+    "oculta": true
+   }
+  ],
+  "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/812.png",
+  "altura_m": 2.1,
+  "peso_kg": 90.0
+ },
+ {
+  "id": 485,
+  "nome": "heatran",
+  "tipos": [
+   "fire",
+   "steel"
+  ],
+  "stats": {
+   "hp": 91,
+   "attack": 90,
+   "defense": 106,
+   "special-attack": 130,
+   "special-defense": 106,
+   "speed": 77
+  },
+  "total_stats": 600,
+  "habilidades": [
+   {
+    "nome": "flash-fire",
+    "oculta": false
+   },
+   {
+    "nome": "flame-body",
+    "oculta": true
+   }
+  ],
+  "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/485.png",
+  "altura_m": 1.7,
+  "peso_kg": 430.0
+ },
+ {
+  "id": 376,
+  "nome": "metagross",
+  "tipos": [
+   "steel",
+   "psychic"
+  ],
+  "stats": {
+   "hp": 80,
+   "attack": 135,
+   "defense": 130,
+   "special-attack": 95,
+   "special-defense": 90,
+   "speed": 70
+  },
+  "total_stats": 600,
+  "habilidades": [
+   {
+    "nome": "clear-body",
+    "oculta": false
+   },
+   {
+    "nome": "light-metal",
+    "oculta": true
+   }
+  ],
+  "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/376.png",
+  "altura_m": 1.6,
+  "peso_kg": 550.0
+ },
+ {
+  "id": 377,
+  "nome": "regirock",
+  "tipos": [
+   "rock"
+  ],
+  "stats": {
+   "hp": 80,
+   "attack": 100,
+   "defense": 200,
+   "special-attack": 50,
+   "special-defense": 100,
+   "speed": 50
+  },
+  "total_stats": 580,
+  "habilidades": [
+   {
+    "nome": "clear-body",
+    "oculta": false
+   },
+   {
+    "nome": "sturdy",
+    "oculta": true
+   }
+  ],
+  "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/377.png",
+  "altura_m": 1.7,
+  "peso_kg": 230.0
+ },
+ {
+  "id": 378,
+  "nome": "regice",
+  "tipos": [
+   "ice"
+  ],
+  "stats": {
+   "hp": 80,
+   "attack": 50,
+   "defense": 100,
+   "special-attack": 100,
+   "special-defense": 200,
+   "speed": 50
+  },
+  "total_stats": 580,
+  "habilidades": [
+   {
+    "nome": "clear-body",
+    "oculta": false
+   },
+   {
+    "nome": "ice-body",
+    "oculta": true
+   }
+  ],
+  "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/378.png",
+  "altura_m": 1.8,
+  "peso_kg": 175.0
+ },
+ {
+  "id": 727,
+  "nome": "incineroar",
+  "tipos": [
+   "fire",
+   "dark"
+  ],
+  "stats": {
+   "hp": 95,
+   "attack": 115,
+   "defense": 90,
+   "special-attack": 80,
+   "special-defense": 90,
+   "speed": 60
+  },
+  "total_stats": 530,
+  "habilidades": [
+   {
+    "nome": "blaze",
+    "oculta": false
+   },
+   {
+    "nome": "intimidate",
+    "oculta": true
+   }
+  ],
+  "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/727.png",
+  "altura_m": 1.8,
+  "peso_kg": 83.0
+ },
+ {
+  "id": 591,
+  "nome": "amoonguss",
+  "tipos": [
+   "grass",
+   "poison"
+  ],
+  "stats": {
+   "hp": 114,
+   "attack": 85,
+   "defense": 70,
+   "special-attack": 85,
+   "special-defense": 80,
+   "speed": 30
+  },
+  "total_stats": 464,
+  "habilidades": [
+   {
+    "nome": "effect-spore",
+    "oculta": false
+   },
+   {
+    "nome": "regenerator",
+    "oculta": true
+   }
+  ],
+  "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/591.png",
+  "altura_m": 0.6,
+  "peso_kg": 10.5
+ },
+ {
+  "id": 10191,
+  "nome": "urshifu-rapid-strike",
+  "tipos": [
+   "fighting",
+   "water"
+  ],
+  "stats": {
+   "hp": 100,
+   "attack": 130,
+   "defense": 100,
+   "special-attack": 63,
+   "special-defense": 60,
+   "speed": 97
+  },
+  "total_stats": 550,
+  "habilidades": [
+   {
+    "nome": "unseen-fist",
+    "oculta": false
+   }
+  ],
+  "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10191.png",
+  "altura_m": 1.9,
+  "peso_kg": 105.0
+ },
+ {
+  "id": 892,
+  "nome": "urshifu-single-strike",
+  "tipos": [
+   "fighting",
+   "dark"
+  ],
+  "stats": {
+   "hp": 100,
+   "attack": 130,
+   "defense": 100,
+   "special-attack": 63,
+   "special-defense": 60,
+   "speed": 97
+  },
+  "total_stats": 550,
+  "habilidades": [
+   {
+    "nome": "unseen-fist",
+    "oculta": false
+   }
+  ],
+  "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/892.png",
+  "altura_m": 1.9,
+  "peso_kg": 105.0
+ },
+ {
+  "id": 987,
+  "nome": "flutter-mane",
+  "tipos": [
+   "ghost",
+   "fairy"
+  ],
+  "stats": {
+   "hp": 55,
+   "attack": 55,
+   "defense": 55,
+   "special-attack": 135,
+   "special-defense": 135,
+   "speed": 135
+  },
+  "total_stats": 570,
+  "habilidades": [
+   {
+    "nome": "protosynthesis",
+    "oculta": false
+   }
+  ],
+  "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/987.png",
+  "altura_m": 1.4,
+  "peso_kg": 4.0
+ },
+ {
+  "id": 992,
+  "nome": "iron-hands",
+  "tipos": [
+   "fighting",
+   "electric"
+  ],
+  "stats": {
+   "hp": 154,
+   "attack": 140,
+   "defense": 108,
+   "special-attack": 50,
+   "special-defense": 68,
+   "speed": 50
+  },
+  "total_stats": 570,
+  "habilidades": [
+   {
+    "nome": "quark-drive",
+    "oculta": false
+   }
+  ],
+  "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/992.png",
+  "altura_m": 1.8,
+  "peso_kg": 380.7
+ },
+ {
+  "id": 991,
+  "nome": "iron-bundle",
+  "tipos": [
+   "ice",
+   "water"
+  ],
+  "stats": {
+   "hp": 56,
+   "attack": 80,
+   "defense": 114,
+   "special-attack": 124,
+   "special-defense": 60,
+   "speed": 136
+  },
+  "total_stats": 570,
+  "habilidades": [
+   {
+    "nome": "quark-drive",
+    "oculta": false
+   }
+  ],
+  "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/991.png",
+  "altura_m": 0.6,
+  "peso_kg": 11.0
+ },
+ {
+  "id": 1002,
+  "nome": "chien-pao",
+  "tipos": [
+   "dark",
+   "ice"
+  ],
+  "stats": {
+   "hp": 80,
+   "attack": 120,
+   "defense": 80,
+   "special-attack": 90,
+   "special-defense": 65,
+   "speed": 135
+  },
+  "total_stats": 570,
+  "habilidades": [
+   {
+    "nome": "sword-of-ruin",
+    "oculta": false
+   }
+  ],
+  "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/1002.png",
+  "altura_m": 1.9,
+  "peso_kg": 152.2
+ },
+ {
+  "id": 1004,
+  "nome": "chi-yu",
+  "tipos": [
+   "dark",
+   "fire"
+  ],
+  "stats": {
+   "hp": 55,
+   "attack": 80,
+   "defense": 80,
+   "special-attack": 135,
+   "special-defense": 120,
+   "speed": 100
+  },
+  "total_stats": 570,
+  "habilidades": [
+   {
+    "nome": "beads-of-ruin",
+    "oculta": false
+   }
+  ],
+  "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/1004.png",
+  "altura_m": 0.4,
+  "peso_kg": 4.9
+ },
+ {
+  "id": 1003,
+  "nome": "ting-lu",
+  "tipos": [
+   "dark",
+   "ground"
+  ],
+  "stats": {
+   "hp": 155,
+   "attack": 110,
+   "defense": 125,
+   "special-attack": 55,
+   "special-defense": 80,
+   "speed": 45
+  },
+  "total_stats": 570,
+  "habilidades": [
+   {
+    "nome": "vessel-of-ruin",
+    "oculta": false
+   }
+  ],
+  "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/1003.png",
+  "altura_m": 2.7,
+  "peso_kg": 699.7
+ },
+ {
+  "id": 1001,
+  "nome": "wo-chien",
+  "tipos": [
+   "dark",
+   "grass"
+  ],
+  "stats": {
+   "hp": 85,
+   "attack": 85,
+   "defense": 100,
+   "special-attack": 95,
+   "special-defense": 135,
+   "speed": 70
+  },
+  "total_stats": 570,
+  "habilidades": [
+   {
+    "nome": "tablets-of-ruin",
+    "oculta": false
+   }
+  ],
+  "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/1001.png",
+  "altura_m": 1.5,
+  "peso_kg": 74.2
+ },
+ {
+  "id": 149,
+  "nome": "dragonite",
+  "tipos": [
+   "dragon",
+   "flying"
+  ],
+  "stats": {
+   "hp": 91,
+   "attack": 134,
+   "defense": 95,
+   "special-attack": 100,
+   "special-defense": 100,
+   "speed": 80
+  },
+  "total_stats": 600,
+  "habilidades": [
+   {
+    "nome": "inner-focus",
+    "oculta": false
+   },
+   {
+    "nome": "multiscale",
+    "oculta": true
+   }
+  ],
+  "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/149.png",
+  "altura_m": 2.2,
+  "peso_kg": 210.0
+ },
+ {
+  "id": 445,
+  "nome": "garchomp",
+  "tipos": [
+   "dragon",
+   "ground"
+  ],
+  "stats": {
+   "hp": 108,
+   "attack": 130,
+   "defense": 95,
+   "special-attack": 80,
+   "special-defense": 85,
+   "speed": 102
+  },
+  "total_stats": 600,
+  "habilidades": [
+   {
+    "nome": "sand-veil",
+    "oculta": false
+   },
+   {
+    "nome": "rough-skin",
+    "oculta": true
+   }
+  ],
+  "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/445.png",
+  "altura_m": 1.9,
+  "peso_kg": 95.0
+ },
+ {
+  "id": 248,
+  "nome": "tyranitar",
+  "tipos": [
+   "rock",
+   "dark"
+  ],
+  "stats": {
+   "hp": 100,
+   "attack": 134,
+   "defense": 110,
+   "special-attack": 95,
+   "special-defense": 100,
+   "speed": 61
+  },
+  "total_stats": 600,
+  "habilidades": [
+   {
+    "nome": "sand-stream",
+    "oculta": false
+   },
+   {
+    "nome": "unnerve",
+    "oculta": true
+   }
+  ],
+  "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/248.png",
+  "altura_m": 2.0,
+  "peso_kg": 202.0
+ },
+ {
+  "id": 373,
+  "nome": "salamence",
+  "tipos": [
+   "dragon",
+   "flying"
+  ],
+  "stats": {
+   "hp": 95,
+   "attack": 135,
+   "defense": 80,
+   "special-attack": 110,
+   "special-defense": 80,
+   "speed": 100
+  },
+  "total_stats": 600,
+  "habilidades": [
+   {
+    "nome": "intimidate",
+    "oculta": false
+   },
+   {
+    "nome": "moxie",
+    "oculta": true
+   }
+  ],
+  "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/373.png",
+  "altura_m": 1.5,
+  "peso_kg": 102.6
+ },
+ {
+  "id": 637,
+  "nome": "volcarona",
+  "tipos": [
+   "bug",
+   "fire"
+  ],
+  "stats": {
+   "hp": 85,
+   "attack": 60,
+   "defense": 65,
+   "special-attack": 135,
+   "special-defense": 105,
+   "speed": 100
+  },
+  "total_stats": 550,
+  "habilidades": [
+   {
+    "nome": "flame-body",
+    "oculta": false
+   },
+   {
+    "nome": "swarm",
+    "oculta": true
+   }
+  ],
+  "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/637.png",
+  "altura_m": 1.6,
+  "peso_kg": 46.0
+ },
+ {
+  "id": 663,
+  "nome": "talonflame",
+  "tipos": [
+   "fire",
+   "flying"
+  ],
+  "stats": {
+   "hp": 78,
+   "attack": 81,
+   "defense": 71,
+   "special-attack": 74,
+   "special-defense": 69,
+   "speed": 126
+  },
+  "total_stats": 499,
+  "habilidades": [
+   {
+    "nome": "flame-body",
+    "oculta": false
+   },
+   {
+    "nome": "gale-wings",
+    "oculta": true
+   }
+  ],
+  "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/663.png",
+  "altura_m": 1.2,
+  "peso_kg": 24.5
+ },
+ {
+  "id": 279,
+  "nome": "pelipper",
+  "tipos": [
+   "water",
+   "flying"
+  ],
+  "stats": {
+   "hp": 60,
+   "attack": 50,
+   "defense": 100,
+   "special-attack": 95,
+   "special-defense": 70,
+   "speed": 65
+  },
+  "total_stats": 440,
+  "habilidades": [
+   {
+    "nome": "keen-eye",
+    "oculta": false
+   },
+   {
+    "nome": "drizzle",
+    "oculta": false
+   },
+   {
+    "nome": "rain-dish",
+    "oculta": true
+   }
+  ],
+  "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/279.png",
+  "altura_m": 1.2,
+  "peso_kg": 28.0
+ },
+ {
+  "id": 324,
+  "nome": "torkoal",
+  "tipos": [
+   "fire"
+  ],
+  "stats": {
+   "hp": 70,
+   "attack": 85,
+   "defense": 140,
+   "special-attack": 85,
+   "special-defense": 70,
+   "speed": 20
+  },
+  "total_stats": 470,
+  "habilidades": [
+   {
+    "nome": "white-smoke",
+    "oculta": false
+   },
+   {
+    "nome": "drought",
+    "oculta": false
+   },
+   {
+    "nome": "shell-armor",
+    "oculta": true
+   }
+  ],
+  "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/324.png",
+  "altura_m": 0.5,
+  "peso_kg": 80.4
+ },
+ {
+  "id": 3,
+  "nome": "venusaur",
+  "tipos": [
+   "grass",
+   "poison"
+  ],
+  "stats": {
+   "hp": 80,
+   "attack": 82,
+   "defense": 83,
+   "special-attack": 100,
+   "special-defense": 100,
+   "speed": 80
+  },
+  "total_stats": 525,
+  "habilidades": [
+   {
+    "nome": "overgrow",
+    "oculta": false
+   },
+   {
+    "nome": "chlorophyll",
+    "oculta": true
+   }
+  ],
+  "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/3.png",
+  "altura_m": 2.0,
+  "peso_kg": 100.0
+ },
+ {
+  "id": 6,
+  "nome": "charizard",
+  "tipos": [
+   "fire",
+   "flying"
+  ],
+  "stats": {
+   "hp": 78,
+   "attack": 84,
+   "defense": 78,
+   "special-attack": 109,
+   "special-defense": 85,
+   "speed": 100
+  },
+  "total_stats": 534,
+  "habilidades": [
+   {
+    "nome": "blaze",
+    "oculta": false
+   },
+   {
+    "nome": "solar-power",
+    "oculta": true
+   }
+  ],
+  "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/6.png",
+  "altura_m": 1.7,
+  "peso_kg": 90.5
+ },
+ {
+  "id": 9,
+  "nome": "blastoise",
+  "tipos": [
+   "water"
+  ],
+  "stats": {
+   "hp": 79,
+   "attack": 83,
+   "defense": 100,
+   "special-attack": 85,
+   "special-defense": 105,
+   "speed": 78
+  },
+  "total_stats": 530,
+  "habilidades": [
+   {
+    "nome": "torrent",
+    "oculta": false
+   },
+   {
+    "nome": "rain-dish",
+    "oculta": true
+   }
+  ],
+  "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/9.png",
+  "altura_m": 1.6,
+  "peso_kg": 85.5
+ },
+ {
+  "id": 94,
+  "nome": "gengar",
+  "tipos": [
+   "ghost",
+   "poison"
+  ],
+  "stats": {
+   "hp": 60,
+   "attack": 65,
+   "defense": 60,
+   "special-attack": 130,
+   "special-defense": 75,
+   "speed": 110
+  },
+  "total_stats": 500,
+  "habilidades": [
+   {
+    "nome": "cursed-body",
+    "oculta": false
+   }
+  ],
+  "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/94.png",
+  "altura_m": 1.5,
+  "peso_kg": 40.5
+ },
+ {
+  "id": 65,
+  "nome": "alakazam",
+  "tipos": [
+   "psychic"
+  ],
+  "stats": {
+   "hp": 55,
+   "attack": 50,
+   "defense": 45,
+   "special-attack": 135,
+   "special-defense": 95,
+   "speed": 120
+  },
+  "total_stats": 500,
+  "habilidades": [
+   {
+    "nome": "synchronize",
+    "oculta": false
+   },
+   {
+    "nome": "inner-focus",
+    "oculta": false
+   },
+   {
+    "nome": "magic-guard",
+    "oculta": true
+   }
+  ],
+  "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/65.png",
+  "altura_m": 1.5,
+  "peso_kg": 48.0
+ },
+ {
+  "id": 68,
+  "nome": "machamp",
+  "tipos": [
+   "fighting"
+  ],
+  "stats": {
+   "hp": 90,
+   "attack": 130,
+   "defense": 80,
+   "special-attack": 65,
+   "special-defense": 85,
+   "speed": 55
+  },
+  "total_stats": 505,
+  "habilidades": [
+   {
+    "nome": "guts",
+    "oculta": false
+   },
+   {
+    "nome": "no-guard",
+    "oculta": false
+   },
+   {
+    "nome": "steadfast",
+    "oculta": true
+   }
+  ],
+  "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/68.png",
+  "altura_m": 1.6,
+  "peso_kg": 130.0
+ },
+ {
+  "id": 59,
+  "nome": "arcanine",
+  "tipos": [
+   "fire"
+  ],
+  "stats": {
+   "hp": 90,
+   "attack": 110,
+   "defense": 80,
+   "special-attack": 100,
+   "special-defense": 80,
+   "speed": 95
+  },
+  "total_stats": 555,
+  "habilidades": [
+   {
+    "nome": "intimidate",
+    "oculta": false
+   },
+   {
+    "nome": "flash-fire",
+    "oculta": false
+   },
+   {
+    "nome": "justified",
+    "oculta": true
+   }
+  ],
+  "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/59.png",
+  "altura_m": 1.9,
+  "peso_kg": 155.0
+ },
+ {
+  "id": 130,
+  "nome": "gyarados",
+  "tipos": [
+   "water",
+   "flying"
+  ],
+  "stats": {
+   "hp": 95,
+   "attack": 125,
+   "defense": 79,
+   "special-attack": 60,
+   "special-defense": 100,
+   "speed": 81
+  },
+  "total_stats": 540,
+  "habilidades": [
+   {
+    "nome": "intimidate",
+    "oculta": false
+   },
+   {
+    "nome": "moxie",
+    "oculta": true
+   }
+  ],
+  "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/130.png",
+  "altura_m": 6.5,
+  "peso_kg": 235.0
+ },
+ {
+  "id": 143,
+  "nome": "snorlax",
+  "tipos": [
+   "normal"
+  ],
+  "stats": {
+   "hp": 160,
+   "attack": 110,
+   "defense": 65,
+   "special-attack": 65,
+   "special-defense": 110,
+   "speed": 30
+  },
+  "total_stats": 540,
+  "habilidades": [
+   {
+    "nome": "immunity",
+    "oculta": false
+   },
+   {
+    "nome": "thick-fat",
+    "oculta": false
+   },
+   {
+    "nome": "gluttony",
+    "oculta": true
+   }
+  ],
+  "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/143.png",
+  "altura_m": 2.1,
+  "peso_kg": 460.0
+ },
+ {
+  "id": 196,
+  "nome": "espeon",
+  "tipos": [
+   "psychic"
+  ],
+  "stats": {
+   "hp": 65,
+   "attack": 65,
+   "defense": 60,
+   "special-attack": 130,
+   "special-defense": 95,
+   "speed": 110
+  },
+  "total_stats": 525,
+  "habilidades": [
+   {
+    "nome": "synchronize",
+    "oculta": false
+   },
+   {
+    "nome": "magic-bounce",
+    "oculta": true
+   }
+  ],
+  "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/196.png",
+  "altura_m": 0.9,
+  "peso_kg": 26.5
+ },
+ {
+  "id": 197,
+  "nome": "umbreon",
+  "tipos": [
+   "dark"
+  ],
+  "stats": {
+   "hp": 95,
+   "attack": 65,
+   "defense": 110,
+   "special-attack": 60,
+   "special-defense": 130,
+   "speed": 65
+  },
+  "total_stats": 525,
+  "habilidades": [
+   {
+    "nome": "synchronize",
+    "oculta": false
+   },
+   {
+    "nome": "inner-focus",
+    "oculta": true
+   }
+  ],
+  "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/197.png",
+  "altura_m": 1.0,
+  "peso_kg": 27.0
+ },
+ {
+  "id": 212,
+  "nome": "scizor",
+  "tipos": [
+   "bug",
+   "steel"
+  ],
+  "stats": {
+   "hp": 70,
+   "attack": 130,
+   "defense": 100,
+   "special-attack": 55,
+   "special-defense": 80,
+   "speed": 65
+  },
+  "total_stats": 500,
+  "habilidades": [
+   {
+    "nome": "swarm",
+    "oculta": false
+   },
+   {
+    "nome": "technician",
+    "oculta": false
+   },
+   {
+    "nome": "light-metal",
+    "oculta": true
+   }
+  ],
+  "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/212.png",
+  "altura_m": 1.8,
+  "peso_kg": 118.0
+ },
+ {
+  "id": 214,
+  "nome": "heracross",
+  "tipos": [
+   "bug",
+   "fighting"
+  ],
+  "stats": {
+   "hp": 80,
+   "attack": 125,
+   "defense": 75,
+   "special-attack": 40,
+   "special-defense": 95,
+   "speed": 85
+  },
+  "total_stats": 500,
+  "habilidades": [
+   {
+    "nome": "swarm",
+    "oculta": false
+   },
+   {
+    "nome": "guts",
+    "oculta": false
+   },
+   {
+    "nome": "moxie",
+    "oculta": true
+   }
+  ],
+  "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/214.png",
+  "altura_m": 1.5,
+  "peso_kg": 54.0
+ },
+ {
+  "id": 230,
+  "nome": "kingdra",
+  "tipos": [
+   "water",
+   "dragon"
+  ],
+  "stats": {
+   "hp": 75,
+   "attack": 95,
+   "defense": 95,
+   "special-attack": 95,
+   "special-defense": 95,
+   "speed": 85
+  },
+  "total_stats": 540,
+  "habilidades": [
+   {
+    "nome": "swift-swim",
+    "oculta": false
+   },
+   {
+    "nome": "sniper",
+    "oculta": false
+   },
+   {
+    "nome": "damp",
+    "oculta": true
+   }
+  ],
+  "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/230.png",
+  "altura_m": 1.8,
+  "peso_kg": 152.0
+ },
+ {
+  "id": 233,
+  "nome": "porygon2",
+  "tipos": [
+   "normal"
+  ],
+  "stats": {
+   "hp": 85,
+   "attack": 80,
+   "defense": 90,
+   "special-attack": 105,
+   "special-defense": 95,
+   "speed": 60
+  },
+  "total_stats": 515,
+  "habilidades": [
+   {
+    "nome": "trace",
+    "oculta": false
+   },
+   {
+    "nome": "download",
+    "oculta": false
+   },
+   {
+    "nome": "analytic",
+    "oculta": true
+   }
+  ],
+  "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/233.png",
+  "altura_m": 0.6,
+  "peso_kg": 32.5
+ },
+ {
+  "id": 350,
+  "nome": "milotic",
+  "tipos": [
+   "water"
+  ],
+  "stats": {
+   "hp": 95,
+   "attack": 60,
+   "defense": 79,
+   "special-attack": 100,
+   "special-defense": 125,
+   "speed": 81
+  },
+  "total_stats": 540,
+  "habilidades": [
+   {
+    "nome": "marvel-scale",
+    "oculta": false
+   },
+   {
+    "nome": "competitive",
+    "oculta": false
+   },
+   {
+    "nome": "cute-charm",
+    "oculta": true
+   }
+  ],
+  "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/350.png",
+  "altura_m": 6.2,
+  "peso_kg": 162.0
+ },
+ {
+  "id": 468,
+  "nome": "togekiss",
+  "tipos": [
+   "fairy",
+   "flying"
+  ],
+  "stats": {
+   "hp": 85,
+   "attack": 50,
+   "defense": 95,
+   "special-attack": 120,
+   "special-defense": 115,
+   "speed": 80
+  },
+  "total_stats": 545,
+  "habilidades": [
+   {
+    "nome": "hustle",
+    "oculta": false
+   },
+   {
+    "nome": "serene-grace",
+    "oculta": false
+   },
+   {
+    "nome": "super-luck",
+    "oculta": true
+   }
+  ],
+  "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/468.png",
+  "altura_m": 1.5,
+  "peso_kg": 38.0
+ },
+ {
+  "id": 10009,
+  "nome": "rotom-wash",
+  "tipos": [
+   "electric",
+   "water"
+  ],
+  "stats": {
+   "hp": 50,
+   "attack": 65,
+   "defense": 107,
+   "special-attack": 105,
+   "special-defense": 107,
+   "speed": 86
+  },
+  "total_stats": 520,
+  "habilidades": [
+   {
+    "nome": "levitate",
+    "oculta": false
+   }
+  ],
+  "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10009.png",
+  "altura_m": 0.3,
+  "peso_kg": 0.3
+ },
+ {
+  "id": 10008,
+  "nome": "rotom-heat",
+  "tipos": [
+   "electric",
+   "fire"
+  ],
+  "stats": {
+   "hp": 50,
+   "attack": 65,
+   "defense": 107,
+   "special-attack": 105,
+   "special-defense": 107,
+   "speed": 86
+  },
+  "total_stats": 520,
+  "habilidades": [
+   {
+    "nome": "levitate",
+    "oculta": false
+   }
+  ],
+  "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10008.png",
+  "altura_m": 0.3,
+  "peso_kg": 0.3
+ },
+ {
+  "id": 423,
+  "nome": "gastrodon",
+  "tipos": [
+   "water",
+   "ground"
+  ],
+  "stats": {
+   "hp": 111,
+   "attack": 83,
+   "defense": 68,
+   "special-attack": 92,
+   "special-defense": 82,
+   "speed": 39
+  },
+  "total_stats": 475,
+  "habilidades": [
+   {
+    "nome": "sticky-hold",
+    "oculta": false
+   },
+   {
+    "nome": "storm-drain",
+    "oculta": false
+   },
+   {
+    "nome": "sand-force",
+    "oculta": true
+   }
+  ],
+  "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/423.png",
+  "altura_m": 0.9,
+  "peso_kg": 29.9
+ },
+ {
+  "id": 530,
+  "nome": "excadrill",
+  "tipos": [
+   "ground",
+   "steel"
+  ],
+  "stats": {
+   "hp": 110,
+   "attack": 135,
+   "defense": 60,
+   "special-attack": 50,
+   "special-defense": 65,
+   "speed": 88
+  },
+  "total_stats": 508,
+  "habilidades": [
+   {
+    "nome": "sand-rush",
+    "oculta": false
+   },
+   {
+    "nome": "sand-force",
+    "oculta": false
+   },
+   {
+    "nome": "mold-breaker",
+    "oculta": true
+   }
+  ],
+  "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/530.png",
+  "altura_m": 0.7,
+  "peso_kg": 40.4
+ },
+ {
+  "id": 534,
+  "nome": "conkeldurr",
+  "tipos": [
+   "fighting"
+  ],
+  "stats": {
+   "hp": 105,
+   "attack": 140,
+   "defense": 95,
+   "special-attack": 55,
+   "special-defense": 65,
+   "speed": 45
+  },
+  "total_stats": 505,
+  "habilidades": [
+   {
+    "nome": "guts",
+    "oculta": false
+   },
+   {
+    "nome": "sheer-force",
+    "oculta": false
+   },
+   {
+    "nome": "iron-fist",
+    "oculta": true
+   }
+  ],
+  "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/534.png",
+  "altura_m": 1.4,
+  "peso_kg": 87.0
+ },
+ {
+  "id": 547,
+  "nome": "whimsicott",
+  "tipos": [
+   "grass",
+   "fairy"
+  ],
+  "stats": {
+   "hp": 60,
+   "attack": 67,
+   "defense": 85,
+   "special-attack": 77,
+   "special-defense": 75,
+   "speed": 116
+  },
+  "total_stats": 480,
+  "habilidades": [
+   {
+    "nome": "prankster",
+    "oculta": false
+   },
+   {
+    "nome": "infiltrator",
+    "oculta": false
+   },
+   {
+    "nome": "chlorophyll",
+    "oculta": true
+   }
+  ],
+  "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/547.png",
+  "altura_m": 0.7,
+  "peso_kg": 6.6
+ },
+ {
+  "id": 553,
+  "nome": "krookodile",
+  "tipos": [
+   "ground",
+   "dark"
+  ],
+  "stats": {
+   "hp": 95,
+   "attack": 117,
+   "defense": 80,
+   "special-attack": 65,
+   "special-defense": 70,
+   "speed": 92
+  },
+  "total_stats": 519,
+  "habilidades": [
+   {
+    "nome": "intimidate",
+    "oculta": false
+   },
+   {
+    "nome": "moxie",
+    "oculta": false
+   },
+   {
+    "nome": "anger-point",
+    "oculta": true
+   }
+  ],
+  "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/553.png",
+  "altura_m": 1.5,
+  "peso_kg": 96.3
+ },
+ {
+  "id": 598,
+  "nome": "ferrothorn",
+  "tipos": [
+   "grass",
+   "steel"
+  ],
+  "stats": {
+   "hp": 74,
+   "attack": 94,
+   "defense": 131,
+   "special-attack": 54,
+   "special-defense": 116,
+   "speed": 20
+  },
+  "total_stats": 489,
+  "habilidades": [
+   {
+    "nome": "iron-barbs",
+    "oculta": false
+   },
+   {
+    "nome": "anticipation",
+    "oculta": true
+   }
+  ],
+  "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/598.png",
+  "altura_m": 1.0,
+  "peso_kg": 110.0
+ },
+ {
+  "id": 635,
+  "nome": "hydreigon",
+  "tipos": [
+   "dark",
+   "dragon"
+  ],
+  "stats": {
+   "hp": 92,
+   "attack": 105,
+   "defense": 90,
+   "special-attack": 125,
+   "special-defense": 90,
+   "speed": 98
+  },
+  "total_stats": 600,
+  "habilidades": [
+   {
+    "nome": "levitate",
+    "oculta": false
+   }
+  ],
+  "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/635.png",
+  "altura_m": 1.8,
+  "peso_kg": 160.0
+ },
+ {
+  "id": 681,
+  "nome": "aegislash-shield",
+  "tipos": [
+   "steel",
+   "ghost"
+  ],
+  "stats": {
+   "hp": 60,
+   "attack": 50,
+   "defense": 140,
+   "special-attack": 50,
+   "special-defense": 140,
+   "speed": 60
+  },
+  "total_stats": 500,
+  "habilidades": [
+   {
+    "nome": "stance-change",
+    "oculta": false
+   }
+  ],
+  "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/681.png",
+  "altura_m": 1.7,
+  "peso_kg": 53.0
+ },
+ {
+  "id": 700,
+  "nome": "sylveon",
+  "tipos": [
+   "fairy"
+  ],
+  "stats": {
+   "hp": 95,
+   "attack": 65,
+   "defense": 65,
+   "special-attack": 110,
+   "special-defense": 130,
+   "speed": 60
+  },
+  "total_stats": 525,
+  "habilidades": [
+   {
+    "nome": "cute-charm",
+    "oculta": false
+   },
+   {
+    "nome": "pixilate",
+    "oculta": true
+   }
+  ],
+  "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/700.png",
+  "altura_m": 1.0,
+  "peso_kg": 23.5
+ },
+ {
+  "id": 706,
+  "nome": "goodra",
+  "tipos": [
+   "dragon"
+  ],
+  "stats": {
+   "hp": 90,
+   "attack": 100,
+   "defense": 70,
+   "special-attack": 110,
+   "special-defense": 150,
+   "speed": 80
+  },
+  "total_stats": 600,
+  "habilidades": [
+   {
+    "nome": "sap-sipper",
+    "oculta": false
+   },
+   {
+    "nome": "hydration",
+    "oculta": false
+   },
+   {
+    "nome": "gooey",
+    "oculta": true
+   }
+  ],
+  "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/706.png",
+  "altura_m": 2.0,
+  "peso_kg": 150.5
+ },
+ {
+  "id": 778,
+  "nome": "mimikyu-disguised",
+  "tipos": [
+   "ghost",
+   "fairy"
+  ],
+  "stats": {
+   "hp": 55,
+   "attack": 90,
+   "defense": 80,
+   "special-attack": 50,
+   "special-defense": 105,
+   "speed": 96
+  },
+  "total_stats": 476,
+  "habilidades": [
+   {
+    "nome": "disguise",
+    "oculta": false
+   }
+  ],
+  "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/778.png",
+  "altura_m": 0.2,
+  "peso_kg": 0.7
+ },
+ {
+  "id": 748,
+  "nome": "toxapex",
+  "tipos": [
+   "poison",
+   "water"
+  ],
+  "stats": {
+   "hp": 50,
+   "attack": 63,
+   "defense": 152,
+   "special-attack": 53,
+   "special-defense": 142,
+   "speed": 35
+  },
+  "total_stats": 495,
+  "habilidades": [
+   {
+    "nome": "merciless",
+    "oculta": false
+   },
+   {
+    "nome": "limber",
+    "oculta": false
+   },
+   {
+    "nome": "regenerator",
+    "oculta": true
+   }
+  ],
+  "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/748.png",
+  "altura_m": 0.7,
+  "peso_kg": 14.5
+ },
+ {
+  "id": 823,
+  "nome": "corviknight",
+  "tipos": [
+   "flying",
+   "steel"
+  ],
+  "stats": {
+   "hp": 98,
+   "attack": 87,
+   "defense": 105,
+   "special-attack": 53,
+   "special-defense": 85,
+   "speed": 67
+  },
+  "total_stats": 495,
+  "habilidades": [
+   {
+    "nome": "pressure",
+    "oculta": false
+   },
+   {
+    "nome": "unnerve",
+    "oculta": false
+   },
+   {
+    "nome": "mirror-armor",
+    "oculta": true
+   }
+  ],
+  "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/823.png",
+  "altura_m": 2.2,
+  "peso_kg": 75.0
+ },
+ {
+  "id": 887,
+  "nome": "dragapult",
+  "tipos": [
+   "dragon",
+   "ghost"
+  ],
+  "stats": {
+   "hp": 88,
+   "attack": 120,
+   "defense": 75,
+   "special-attack": 100,
+   "special-defense": 75,
+   "speed": 142
+  },
+  "total_stats": 600,
+  "habilidades": [
+   {
+    "nome": "clear-body",
+    "oculta": false
+   },
+   {
+    "nome": "infiltrator",
+    "oculta": false
+   },
+   {
+    "nome": "cursed-body",
+    "oculta": true
+   }
+  ],
+  "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/887.png",
+  "altura_m": 3.0,
+  "peso_kg": 50.0
+ },
+ {
+  "id": 861,
+  "nome": "grimmsnarl",
+  "tipos": [
+   "dark",
+   "fairy"
+  ],
+  "stats": {
+   "hp": 95,
+   "attack": 120,
+   "defense": 65,
+   "special-attack": 95,
+   "special-defense": 75,
+   "speed": 60
+  },
+  "total_stats": 510,
+  "habilidades": [
+   {
+    "nome": "prankster",
+    "oculta": false
+   },
+   {
+    "nome": "frisk",
+    "oculta": false
+   },
+   {
+    "nome": "pickpocket",
+    "oculta": true
+   }
+  ],
+  "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/861.png",
+  "altura_m": 1.5,
+  "peso_kg": 61.0
+ },
+ {
+  "id": 858,
+  "nome": "hatterene",
+  "tipos": [
+   "psychic",
+   "fairy"
+  ],
+  "stats": {
+   "hp": 57,
+   "attack": 90,
+   "defense": 95,
+   "special-attack": 136,
+   "special-defense": 103,
+   "speed": 29
+  },
+  "total_stats": 510,
+  "habilidades": [
+   {
+    "nome": "healer",
+    "oculta": false
+   },
+   {
+    "nome": "anticipation",
+    "oculta": false
+   },
+   {
+    "nome": "magic-bounce",
+    "oculta": true
+   }
+  ],
+  "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/858.png",
+  "altura_m": 2.1,
+  "peso_kg": 5.1
+ },
+ {
+  "id": 10186,
+  "nome": "indeedee-female",
+  "tipos": [
+   "psychic",
+   "normal"
+  ],
+  "stats": {
+   "hp": 70,
+   "attack": 55,
+   "defense": 65,
+   "special-attack": 95,
+   "special-defense": 105,
+   "speed": 85
+  },
+  "total_stats": 475,
+  "habilidades": [
+   {
+    "nome": "own-tempo",
+    "oculta": false
+   },
+   {
+    "nome": "synchronize",
+    "oculta": false
+   },
+   {
+    "nome": "psychic-surge",
+    "oculta": true
+   }
+  ],
+  "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10186.png",
+  "altura_m": 0.9,
+  "peso_kg": 28.0
+ },
+ {
+  "id": 876,
+  "nome": "indeedee-male",
+  "tipos": [
+   "psychic",
+   "normal"
+  ],
+  "stats": {
+   "hp": 60,
+   "attack": 65,
+   "defense": 55,
+   "special-attack": 105,
+   "special-defense": 95,
+   "speed": 95
+  },
+  "total_stats": 475,
+  "habilidades": [
+   {
+    "nome": "inner-focus",
+    "oculta": false
+   },
+   {
+    "nome": "synchronize",
+    "oculta": false
+   },
+   {
+    "nome": "psychic-surge",
+    "oculta": true
+   }
+  ],
+  "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/876.png",
+  "altura_m": 0.9,
+  "peso_kg": 28.0
+ },
+ {
+  "id": 977,
+  "nome": "dondozo",
+  "tipos": [
+   "water"
+  ],
+  "stats": {
+   "hp": 150,
+   "attack": 100,
+   "defense": 115,
+   "special-attack": 65,
+   "special-defense": 65,
+   "speed": 35
+  },
+  "total_stats": 530,
+  "habilidades": [
+   {
+    "nome": "unaware",
+    "oculta": false
+   },
+   {
+    "nome": "oblivious",
+    "oculta": false
+   },
+   {
+    "nome": "water-veil",
+    "oculta": true
+   }
+  ],
+  "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/977.png",
+  "altura_m": 12.0,
+  "peso_kg": 220.0
+ },
+ {
+  "id": 978,
+  "nome": "tatsugiri-curly",
+  "tipos": [
+   "dragon",
+   "water"
+  ],
+  "stats": {
+   "hp": 68,
+   "attack": 50,
+   "defense": 60,
+   "special-attack": 120,
+   "special-defense": 95,
+   "speed": 82
+  },
+  "total_stats": 475,
+  "habilidades": [
+   {
+    "nome": "commander",
+    "oculta": false
+   },
+   {
+    "nome": "storm-drain",
+    "oculta": true
+   }
+  ],
+  "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/978.png",
+  "altura_m": 0.3,
+  "peso_kg": 8.0
+ },
+ {
+  "id": 979,
+  "nome": "annihilape",
+  "tipos": [
+   "fighting",
+   "ghost"
+  ],
+  "stats": {
+   "hp": 110,
+   "attack": 115,
+   "defense": 80,
+   "special-attack": 50,
+   "special-defense": 90,
+   "speed": 90
+  },
+  "total_stats": 535,
+  "habilidades": [
+   {
+    "nome": "vital-spirit",
+    "oculta": false
+   },
+   {
+    "nome": "inner-focus",
+    "oculta": false
+   },
+   {
+    "nome": "defiant",
+    "oculta": true
+   }
+  ],
+  "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/979.png",
+  "altura_m": 1.2,
+  "peso_kg": 56.0
+ },
+ {
+  "id": 981,
+  "nome": "farigiraf",
+  "tipos": [
+   "normal",
+   "psychic"
+  ],
+  "stats": {
+   "hp": 120,
+   "attack": 90,
+   "defense": 70,
+   "special-attack": 110,
+   "special-defense": 70,
+   "speed": 60
+  },
+  "total_stats": 520,
+  "habilidades": [
+   {
+    "nome": "cud-chew",
+    "oculta": false
+   },
+   {
+    "nome": "armor-tail",
+    "oculta": false
+   },
+   {
+    "nome": "sap-sipper",
+    "oculta": true
+   }
+  ],
+  "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/981.png",
+  "altura_m": 3.2,
+  "peso_kg": 160.0
+ },
+ {
+  "id": 936,
+  "nome": "armarouge",
+  "tipos": [
+   "fire",
+   "psychic"
+  ],
+  "stats": {
+   "hp": 85,
+   "attack": 60,
+   "defense": 100,
+   "special-attack": 125,
+   "special-defense": 80,
+   "speed": 75
+  },
+  "total_stats": 525,
+  "habilidades": [
+   {
+    "nome": "flash-fire",
+    "oculta": false
+   },
+   {
+    "nome": "weak-armor",
+    "oculta": true
+   }
+  ],
+  "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/936.png",
+  "altura_m": 1.5,
+  "peso_kg": 85.0
+ },
+ {
+  "id": 937,
+  "nome": "ceruledge",
+  "tipos": [
+   "fire",
+   "ghost"
+  ],
+  "stats": {
+   "hp": 75,
+   "attack": 125,
+   "defense": 80,
+   "special-attack": 60,
+   "special-defense": 100,
+   "speed": 85
+  },
+  "total_stats": 525,
+  "habilidades": [
+   {
+    "nome": "flash-fire",
+    "oculta": false
+   },
+   {
+    "nome": "weak-armor",
+    "oculta": true
+   }
+  ],
+  "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/937.png",
+  "altura_m": 1.6,
+  "peso_kg": 62.0
+ },
+ {
+  "id": 998,
+  "nome": "baxcalibur",
+  "tipos": [
+   "dragon",
+   "ice"
+  ],
+  "stats": {
+   "hp": 115,
+   "attack": 145,
+   "defense": 92,
+   "special-attack": 75,
+   "special-defense": 86,
+   "speed": 87
+  },
+  "total_stats": 600,
+  "habilidades": [
+   {
+    "nome": "thermal-exchange",
+    "oculta": false
+   },
+   {
+    "nome": "ice-body",
+    "oculta": true
+   }
+  ],
+  "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/998.png",
+  "altura_m": 2.1,
+  "peso_kg": 210.0
+ },
+ {
+  "id": 1000,
+  "nome": "gholdengo",
+  "tipos": [
+   "steel",
+   "ghost"
+  ],
+  "stats": {
+   "hp": 87,
+   "attack": 60,
+   "defense": 95,
+   "special-attack": 133,
+   "special-defense": 91,
+   "speed": 84
+  },
+  "total_stats": 550,
+  "habilidades": [
+   {
+    "nome": "good-as-gold",
+    "oculta": false
+   }
+  ],
+  "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/1000.png",
+  "altura_m": 1.2,
+  "peso_kg": 30.0
+ },
+ {
+  "id": 983,
+  "nome": "kingambit",
+  "tipos": [
+   "dark",
+   "steel"
+  ],
+  "stats": {
+   "hp": 100,
+   "attack": 135,
+   "defense": 120,
+   "special-attack": 60,
+   "special-defense": 85,
+   "speed": 50
+  },
+  "total_stats": 550,
+  "habilidades": [
+   {
+    "nome": "defiant",
+    "oculta": false
+   },
+   {
+    "nome": "supreme-overlord",
+    "oculta": false
+   },
+   {
+    "nome": "pressure",
+    "oculta": true
+   }
+  ],
+  "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/983.png",
+  "altura_m": 2.0,
+  "peso_kg": 120.0
+ },
+ {
+  "id": 1013,
+  "nome": "sinistcha",
+  "tipos": [
+   "grass",
+   "ghost"
+  ],
+  "stats": {
+   "hp": 71,
+   "attack": 60,
+   "defense": 106,
+   "special-attack": 121,
+   "special-defense": 80,
+   "speed": 70
+  },
+  "total_stats": 508,
+  "habilidades": [
+   {
+    "nome": "hospitality",
+    "oculta": false
+   },
+   {
+    "nome": "heatproof",
+    "oculta": true
+   }
+  ],
+  "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/1013.png",
+  "altura_m": 0.2,
+  "peso_kg": 2.2
+ },
+ {
+  "id": 1017,
+  "nome": "ogerpon",
+  "tipos": [
+   "grass"
+  ],
+  "stats": {
+   "hp": 80,
+   "attack": 120,
+   "defense": 84,
+   "special-attack": 60,
+   "special-defense": 96,
+   "speed": 110
+  },
+  "total_stats": 550,
+  "habilidades": [
+   {
+    "nome": "defiant",
+    "oculta": false
+   }
+  ],
+  "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/1017.png",
+  "altura_m": 1.2,
+  "peso_kg": 39.8
+ },
+ {
+  "id": 26,
+  "nome": "raichu",
+  "tipos": [
+   "electric"
+  ],
+  "stats": {
+   "hp": 60,
+   "attack": 90,
+   "defense": 55,
+   "special-attack": 90,
+   "special-defense": 80,
+   "speed": 110
+  },
+  "total_stats": 485,
+  "habilidades": [
+   {
+    "nome": "static",
+    "oculta": false
+   },
+   {
+    "nome": "lightning-rod",
+    "oculta": true
+   }
+  ],
+  "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/26.png",
+  "altura_m": 0.8,
+  "peso_kg": 30.0
+ },
+ {
+  "id": 25,
+  "nome": "pikachu",
+  "tipos": [
+   "electric"
+  ],
+  "stats": {
+   "hp": 35,
+   "attack": 55,
+   "defense": 40,
+   "special-attack": 50,
+   "special-defense": 50,
+   "speed": 90
+  },
+  "total_stats": 320,
+  "habilidades": [
+   {
+    "nome": "static",
+    "oculta": false
+   },
+   {
+    "nome": "lightning-rod",
+    "oculta": true
+   }
+  ],
+  "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/25.png",
+  "altura_m": 0.4,
+  "peso_kg": 6.0
+ },
+ {
+  "id": 448,
+  "nome": "lucario",
+  "tipos": [
+   "fighting",
+   "steel"
+  ],
+  "stats": {
+   "hp": 70,
+   "attack": 110,
+   "defense": 70,
+   "special-attack": 115,
+   "special-defense": 70,
+   "speed": 90
+  },
+  "total_stats": 525,
+  "habilidades": [
+   {
+    "nome": "steadfast",
+    "oculta": false
+   },
+   {
+    "nome": "inner-focus",
+    "oculta": false
+   },
+   {
+    "nome": "justified",
+    "oculta": true
+   }
+  ],
+  "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/448.png",
+  "altura_m": 1.2,
+  "peso_kg": 54.0
+ },
+ {
+  "id": 461,
+  "nome": "weavile",
+  "tipos": [
+   "dark",
+   "ice"
+  ],
+  "stats": {
+   "hp": 70,
+   "attack": 120,
+   "defense": 65,
+   "special-attack": 45,
+   "special-defense": 85,
+   "speed": 125
+  },
+  "total_stats": 510,
+  "habilidades": [
+   {
+    "nome": "pressure",
+    "oculta": false
+   },
+   {
+    "nome": "pickpocket",
+    "oculta": true
+   }
+  ],
+  "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/461.png",
+  "altura_m": 1.1,
+  "peso_kg": 34.0
+ },
+ {
+  "id": 462,
+  "nome": "magnezone",
+  "tipos": [
+   "electric",
+   "steel"
+  ],
+  "stats": {
+   "hp": 70,
+   "attack": 70,
+   "defense": 115,
+   "special-attack": 130,
+   "special-defense": 90,
+   "speed": 60
+  },
+  "total_stats": 535,
+  "habilidades": [
+   {
+    "nome": "magnet-pull",
+    "oculta": false
+   },
+   {
+    "nome": "sturdy",
+    "oculta": false
+   },
+   {
+    "nome": "analytic",
+    "oculta": true
+   }
+  ],
+  "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/462.png",
+  "altura_m": 1.2,
+  "peso_kg": 180.0
+ },
+ {
+  "id": 466,
+  "nome": "electivire",
+  "tipos": [
+   "electric"
+  ],
+  "stats": {
+   "hp": 75,
+   "attack": 123,
+   "defense": 67,
+   "special-attack": 95,
+   "special-defense": 85,
+   "speed": 95
+  },
+  "total_stats": 540,
+  "habilidades": [
+   {
+    "nome": "motor-drive",
+    "oculta": false
+   },
+   {
+    "nome": "vital-spirit",
+    "oculta": true
+   }
+  ],
+  "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/466.png",
+  "altura_m": 1.8,
+  "peso_kg": 138.6
+ },
+ {
+  "id": 467,
+  "nome": "magmortar",
+  "tipos": [
+   "fire"
+  ],
+  "stats": {
+   "hp": 75,
+   "attack": 95,
+   "defense": 67,
+   "special-attack": 125,
+   "special-defense": 95,
+   "speed": 83
+  },
+  "total_stats": 540,
+  "habilidades": [
+   {
+    "nome": "flame-body",
+    "oculta": false
+   },
+   {
+    "nome": "vital-spirit",
+    "oculta": true
+   }
+  ],
+  "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/467.png",
+  "altura_m": 1.6,
+  "peso_kg": 68.0
+ },
+ {
+  "id": 470,
+  "nome": "leafeon",
+  "tipos": [
+   "grass"
+  ],
+  "stats": {
+   "hp": 65,
+   "attack": 110,
+   "defense": 130,
+   "special-attack": 60,
+   "special-defense": 65,
+   "speed": 95
+  },
+  "total_stats": 525,
+  "habilidades": [
+   {
+    "nome": "leaf-guard",
+    "oculta": false
+   },
+   {
+    "nome": "chlorophyll",
+    "oculta": true
+   }
+  ],
+  "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/470.png",
+  "altura_m": 1.0,
+  "peso_kg": 25.5
+ },
+ {
+  "id": 471,
+  "nome": "glaceon",
+  "tipos": [
+   "ice"
+  ],
+  "stats": {
+   "hp": 65,
+   "attack": 60,
+   "defense": 110,
+   "special-attack": 130,
+   "special-defense": 95,
+   "speed": 65
+  },
+  "total_stats": 525,
+  "habilidades": [
+   {
+    "nome": "snow-cloak",
+    "oculta": false
+   },
+   {
+    "nome": "ice-body",
+    "oculta": true
+   }
+  ],
+  "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/471.png",
+  "altura_m": 0.8,
+  "peso_kg": 25.9
+ },
+ {
+  "id": 474,
+  "nome": "porygon-z",
+  "tipos": [
+   "normal"
+  ],
+  "stats": {
+   "hp": 85,
+   "attack": 80,
+   "defense": 70,
+   "special-attack": 135,
+   "special-defense": 75,
+   "speed": 90
+  },
+  "total_stats": 535,
+  "habilidades": [
+   {
+    "nome": "adaptability",
+    "oculta": false
+   },
+   {
+    "nome": "download",
+    "oculta": false
+   },
+   {
+    "nome": "analytic",
+    "oculta": true
+   }
+  ],
+  "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/474.png",
+  "altura_m": 0.9,
+  "peso_kg": 34.0
+ },
+ {
+  "id": 477,
+  "nome": "dusknoir",
+  "tipos": [
+   "ghost"
+  ],
+  "stats": {
+   "hp": 45,
+   "attack": 100,
+   "defense": 135,
+   "special-attack": 65,
+   "special-defense": 135,
+   "speed": 45
+  },
+  "total_stats": 525,
+  "habilidades": [
+   {
+    "nome": "pressure",
+    "oculta": false
+   },
+   {
+    "nome": "frisk",
+    "oculta": true
+   }
+  ],
+  "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/477.png",
+  "altura_m": 2.2,
+  "peso_kg": 106.6
+ },
+ {
+  "id": 478,
+  "nome": "froslass",
+  "tipos": [
+   "ice",
+   "ghost"
+  ],
+  "stats": {
+   "hp": 70,
+   "attack": 80,
+   "defense": 70,
+   "special-attack": 80,
+   "special-defense": 70,
+   "speed": 110
+  },
+  "total_stats": 480,
+  "habilidades": [
+   {
+    "nome": "snow-cloak",
+    "oculta": false
+   },
+   {
+    "nome": "cursed-body",
+    "oculta": true
+   }
+  ],
+  "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/478.png",
+  "altura_m": 1.3,
+  "peso_kg": 26.6
+ },
+ {
+  "id": 460,
+  "nome": "abomasnow",
+  "tipos": [
+   "grass",
+   "ice"
+  ],
+  "stats": {
+   "hp": 90,
+   "attack": 92,
+   "defense": 75,
+   "special-attack": 92,
+   "special-defense": 85,
+   "speed": 60
+  },
+  "total_stats": 494,
+  "habilidades": [
+   {
+    "nome": "snow-warning",
+    "oculta": false
+   },
+   {
+    "nome": "soundproof",
+    "oculta": true
+   }
+  ],
+  "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/460.png",
+  "altura_m": 2.2,
+  "peso_kg": 135.5
+ },
+ {
+  "id": 380,
+  "nome": "latias",
+  "tipos": [
+   "dragon",
+   "psychic"
+  ],
+  "stats": {
+   "hp": 80,
+   "attack": 80,
+   "defense": 90,
+   "special-attack": 110,
+   "special-defense": 130,
+   "speed": 110
+  },
+  "total_stats": 600,
+  "habilidades": [
+   {
+    "nome": "levitate",
+    "oculta": false
+   }
+  ],
+  "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/380.png",
+  "altura_m": 1.4,
+  "peso_kg": 40.0
+ },
+ {
+  "id": 381,
+  "nome": "latios",
+  "tipos": [
+   "dragon",
+   "psychic"
+  ],
+  "stats": {
+   "hp": 80,
+   "attack": 90,
+   "defense": 80,
+   "special-attack": 130,
+   "special-defense": 110,
+   "speed": 110
+  },
+  "total_stats": 600,
+  "habilidades": [
+   {
+    "nome": "levitate",
+    "oculta": false
+   }
+  ],
+  "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/381.png",
+  "altura_m": 2.0,
+  "peso_kg": 60.0
+ },
+ {
+  "id": 487,
+  "nome": "giratina-altered",
+  "tipos": [
+   "ghost",
+   "dragon"
+  ],
+  "stats": {
+   "hp": 150,
+   "attack": 100,
+   "defense": 120,
+   "special-attack": 100,
+   "special-defense": 120,
+   "speed": 90
+  },
+  "total_stats": 680,
+  "habilidades": [
+   {
+    "nome": "pressure",
+    "oculta": false
+   },
+   {
+    "nome": "telepathy",
+    "oculta": true
+   }
+  ],
+  "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/487.png",
+  "altura_m": 4.5,
+  "peso_kg": 750.0
+ },
+ {
+  "id": 488,
+  "nome": "cresselia",
+  "tipos": [
+   "psychic"
+  ],
+  "stats": {
+   "hp": 120,
+   "attack": 70,
+   "defense": 110,
+   "special-attack": 75,
+   "special-defense": 120,
+   "speed": 85
+  },
+  "total_stats": 580,
+  "habilidades": [
+   {
+    "nome": "levitate",
+    "oculta": false
+   }
+  ],
+  "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/488.png",
+  "altura_m": 1.5,
+  "peso_kg": 85.6
+ },
+ {
+  "id": 491,
+  "nome": "darkrai",
+  "tipos": [
+   "dark"
+  ],
+  "stats": {
+   "hp": 70,
+   "attack": 90,
+   "defense": 90,
+   "special-attack": 135,
+   "special-defense": 90,
+   "speed": 125
+  },
+  "total_stats": 600,
+  "habilidades": [
+   {
+    "nome": "bad-dreams",
+    "oculta": false
+   }
+  ],
+  "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/491.png",
+  "altura_m": 1.5,
+  "peso_kg": 50.5
+ }
+]
