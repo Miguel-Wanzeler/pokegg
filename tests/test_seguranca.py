@@ -97,8 +97,10 @@ def test_producao_automatica_no_railway(cliente, monkeypatch):
         auth._segredo()
     # X-Forwarded-For do edge vale sem POKEGG_TRUST_PROXY manual.
     class Req:
-        headers = {"x-forwarded-for": "1.2.3.4, 203.0.113.9"}
+        headers = {"x-forwarded-for": "1.2.3.4, 203.0.113.9",
+                   "x-real-ip": "1.2.3.4"}
         client = type("C", (), {"host": "10.0.0.1"})()
-    assert seguranca.ip_do_cliente(Req()) == "203.0.113.9"
+    # X-Real-IP do edge (Railway sobrescreve), não o hop interno final.
+    assert seguranca.ip_do_cliente(Req()) == "1.2.3.4"
     monkeypatch.setenv("POKEGG_TRUST_PROXY", "0")  # força desligar
     assert seguranca.ip_do_cliente(Req()) == "10.0.0.1"

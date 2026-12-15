@@ -44,24 +44,38 @@ e `node --check frontend/js/*.js`.
 - `backend/meta.json` — meta curado manual (ver abaixo).
 - `backend/auth.py` — login e times salvos em SQLite local
   (`backend/data/pokegg.sqlite3`, fora do git; `POKEGG_DB_PATH` para volume
-  persistente). Senha com Argon2id; sessão por cookie httpOnly + SameSite=Lax
-  (7 dias), guardando só o HMAC do token (`POKEGG_SESSION_SECRET`, obrigatório
-  com `POKEGG_ENV=production`; sem ele, fallback de desenvolvimento rotulado).
-  Login não vaza se o e-mail existe. Exclusão de conta apaga sessões e times.
+  persistente). Senha com Argon2id (m=64 MiB, t=3, p=4); sessão opaca por
+  cookie `__Host-` httpOnly + SameSite=Lax (7 dias), guardando só o HMAC do
+  token (`POKEGG_SESSION_SECRET`, obrigatório em produção/Railway; sem ele,
+  fallback de desenvolvimento rotulado). Login não vaza se o e-mail existe.
+  2FA TOTP opcional com códigos de recuperação, sessões/aparelhos listáveis
+  e revogáveis, troca de senha e exclusão revogando tudo (cascade).
+  **Sessão opaca vs JWT: decisão documentada em
+  `docs/DECISAO-AUTENTICACAO.md`** (web same-site com estado no servidor
+  ganha revogação instantânea; JWT fica para um futuro app/API).
+- `backend/email_envio.py` — confirmação de e-mail e recuperação de senha
+  prontas para provedor SMTP via env (`POKEGG_SMTP_*` + `POKEGG_PUBLIC_URL`);
+  sem credencial nada é enviado e as respostas são genéricas (sem enumerar
+  contas). Links levam o token no fragmento (`#token=`), fora de access log.
+- `backend/backup.py` — backup consistente do SQLite (API de backup +
+  integrity_check + retenção); agendar no volume e testar restauração.
 - `backend/seguranca.py` — headers (CSP, HSTS, COOP/CORP, nosniff,
   X-Frame-Options, Referrer-Policy, Permissions-Policy, Cache-Control),
   rate limiting por IP real do visitante (API geral 180/min,
-  login/excluir conta/trocar senha 10/5min, cadastro 10/h, sprite
-  900/min; em memória por instância, com `Retry-After`, poda de chaves e
-  trava progressiva por conta no login), teto de corpo (413), 422 sem
-  ecoar a senha e recusa de POST/DELETE com Origin estranha. No Railway o
-  X-Forwarded-For do edge é confiável automaticamente
-  (`POKEGG_TRUST_PROXY=1/0` força fora dele); sem isso todos dividiriam o
-  balde do IP do proxy e o login travaria para todo mundo.
+  login/2FA/excluir conta/trocar senha 10/5min, cadastro 10/h, e-mail
+  5/h, sprite 900/min; em memória por instância, com `Retry-After`, poda
+  de chaves e trava progressiva por conta também na confirmação de
+  senha), teto de corpo (413), 422 sem ecoar a senha e CSRF em camadas
+  (SameSite=Lax + Origin + Sec-Fetch-Site + corpo só JSON). No Railway o
+  edge sobrescreve `X-Real-IP`/`X-Forwarded-For` e o IP real vem deles
+  automaticamente (`POKEGG_TRUST_PROXY=1/0` força fora dele) — o último
+  IP do XFF é hop interno, não o visitante. Rede privada/TCP proxy não
+  passa pelo edge: só serviços confiáveis no ambiente.
 - `frontend/` — HTML/CSS/JS puro, mobile-first, tema escuro estilo JungleGG:
   `index.html` (meta + busca), `pokemon.html`, `counter.html`, `time.html`
   (salvar/abrir/excluir times quando logado; sem conta funciona igual),
-  `login.html` (entrar/criar conta/excluir conta), `privacidade.html`,
+  `login.html` (entrar/criar conta, 2FA, sessões, trocar senha, exportar
+  dados, excluir conta), `recuperar.html`, `privacidade.html`,
   `termos.html`, `.well-known/security.txt`. Sprite externo que falhar cai
   para `img/sem-sprite.svg` (placeholder local).
 - `backend/seed.py` — regenera o seed a partir da PokéAPI
@@ -87,23 +101,27 @@ Leitura atual: Regulation M-D (02/12/2026–03/03/2027), números de
 
 ## Conta e times salvos
 
-Cadastro com e-mail + senha (mín. 8 caracteres) em `/login.html`. Logado, o
-montador ganha "Salvar time" e a lista de times salvos (abrir/excluir, até
-50 por usuário, isolados por conta). Troca de senha e "sair de todos os
-aparelhos" revogam sessões; `GET /api/auth/exportar` entrega conta+times
-(LGPD). **Checklist Railway:** `POKEGG_SESSION_SECRET` forte (mín. 32 —
-sem ele o app **não sobe** no Railway, de propósito),
-`POKEGG_DB_PATH` em volume persistente (+ backup com teste de
-restauração), cache de sprites em volume se quiser persistir.
-`POKEGG_ENV=production`, cookie Secure e confiança no proxy ligam
-sozinhos no Railway (ver `.env.example`). Dependências pinadas + CI
-(pytest + pip-audit) + Dependabot semanal. **Pendências:** confirmação de
-e-mail e recuperação de senha (hoje, perder a senha = perder a conta;
-exige provedor de envio de e-mail).
+Cadastro com e-mail + senha (mín. 8 caracteres, senhas comuns recusadas)
+em `/login.html`. Logado, o montador ganha "Salvar time" e a lista de
+times salvos (abrir/excluir, até 50 por usuário, isolados por conta).
+Na página da conta: trocar senha, 2FA TOTP opcional, sessões/aparelhos
+com revogação individual, "sair de todos", exportar dados (LGPD) e
+excluir conta. **Checklist Railway:** `POKEGG_SESSION_SECRET` forte
+(mín. 32 — sem ele o app **não sobe** no Railway, de propósito),
+`POKEGG_DB_PATH` em volume persistente, backup agendado
+(`backend/backup.py`) com cópia fora do volume e teste de restauração,
+cache de sprites em volume se quiser persistir, TCP proxy desligado e
+só serviços confiáveis no ambiente. `POKEGG_ENV=production`, cookie
+Secure/`__Host-` e confiança no proxy ligam sozinhos no Railway (ver
+`.env.example`). Dependências pinadas + CI (pytest + pip-audit) +
+Dependabot semanal. **Pendência que depende do Miguel:** provedor de
+e-mail (conta SMTP + domínio com SPF/DKIM) para ligar confirmação e
+recuperação de senha — a estrutura está pronta e sem credencial nada
+é enviado; até lá, perder a senha pode significar perder a conta.
 
 ## Próximos passos
 
-- Confirmação de e-mail + recuperação de senha.
+- Ligar provedor de e-mail (estrutura pronta) e agendar backup.
 - Conferir nome final sem marca registrada.
 - Comparador 1v1 e calculadora de dano simplificada.
 - SEO por Pokémon, Cloudflare Analytics, vídeos curtos de counter.

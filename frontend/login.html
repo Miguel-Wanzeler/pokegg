@@ -13,6 +13,7 @@
 <h1 id="titulo">Entrar</h1>
 <p class="sub">Com conta, seus times ficam salvos e você abre de qualquer aparelho.
 Sem conta, o meta, o counter e o montador continuam funcionando.</p>
+<p id="aviso-conta" class="ok" role="status" hidden></p>
 <div class="card card-estreito">
   <form id="form-conta">
     <label class="rotulo" for="email">E-mail</label>
@@ -23,12 +24,80 @@ Sem conta, o meta, o counter e o montador continuam funcionando.</p>
     <p id="erro" class="fraco" role="alert"></p>
     <button type="submit" id="enviar" class="largura-total">Entrar</button>
   </form>
-  <p class="sub mt-1"><a href="#" id="alternar">Não tem conta? Criar conta</a></p>
+  <form id="form-2fa-login" hidden>
+    <p class="sub">Senha conferida. Agora digita o código de 6 dígitos do seu
+    app autenticador (ou um código de recuperação).</p>
+    <label class="rotulo" for="codigo-login">Código de verificação</label>
+    <input id="codigo-login" type="text" required maxlength="32" inputmode="numeric"
+           autocomplete="one-time-code" class="largura-total">
+    <p id="erro-2fa-login" class="fraco" role="alert"></p>
+    <button type="submit" class="largura-total">Confirmar código</button>
+  </form>
+  <p class="sub mt-1"><a href="#" id="alternar">Não tem conta? Criar conta</a>
+  · <a href="/recuperar.html">Esqueci minha senha</a></p>
 </div>
 <div class="card card-estreito mt-1" id="minha-conta" hidden>
   <h2 class="sem-margem-topo">Minha conta</h2>
   <p>Logado como <strong id="meu-email"></strong>.</p>
-  <p><a class="btn" href="/time.html">Meus times salvos</a></p>
+  <p class="sub" id="status-email"></p>
+  <p><button type="button" id="reenviar-confirmacao" hidden>Reenviar e-mail de confirmação</button></p>
+  <p><a class="btn" href="/time.html">Meus times salvos</a>
+  <button type="button" id="exportar">Exportar meus dados (JSON)</button></p>
+
+  <h2>Trocar senha</h2>
+  <p class="sub">Trocar a senha encerra as sessões de todos os aparelhos.</p>
+  <form id="form-trocar-senha">
+    <label class="rotulo" for="senha-atual">Senha atual</label>
+    <input id="senha-atual" type="password" required maxlength="128"
+           autocomplete="current-password" class="largura-total">
+    <label class="rotulo" for="nova-senha">Nova senha (mínimo 8 caracteres)</label>
+    <input id="nova-senha" type="password" required minlength="8" maxlength="128"
+           autocomplete="new-password" class="largura-total">
+    <p id="erro-trocar" class="fraco" role="alert"></p>
+    <p id="ok-trocar" class="sub" role="status"></p>
+    <button type="submit">Trocar senha</button>
+  </form>
+
+  <h2>Verificação em duas etapas (2FA)</h2>
+  <p class="sub" id="status-2fa"></p>
+  <form id="form-2fa-iniciar">
+    <label class="rotulo" for="senha-2fa">Confirma com sua senha para ativar</label>
+    <input id="senha-2fa" type="password" required maxlength="128"
+           autocomplete="current-password" class="largura-total">
+    <p id="erro-2fa" class="fraco" role="alert"></p>
+    <button type="submit">Ativar 2FA</button>
+  </form>
+  <div id="2fa-segredo" hidden>
+    <p class="sub">Adiciona esta chave no seu app autenticador (Google
+    Authenticator, Authy, 1Password…) e confirma com o código gerado:</p>
+    <p><code id="segredo-2fa"></code></p>
+    <form id="form-2fa-confirmar">
+      <label class="rotulo" for="codigo-2fa">Código de 6 dígitos</label>
+      <input id="codigo-2fa" type="text" required maxlength="32" inputmode="numeric"
+             autocomplete="one-time-code" class="largura-total">
+      <button type="submit">Confirmar e ativar</button>
+    </form>
+  </div>
+  <div id="2fa-codigos" hidden>
+    <p class="sub"><strong>Guarda estes códigos de recuperação</strong> num lugar
+    seguro — eles só aparecem agora e cada um vale uma vez:</p>
+    <p><code id="lista-codigos"></code></p>
+  </div>
+  <form id="form-2fa-desativar" hidden>
+    <label class="rotulo" for="senha-2fa-desativar">Senha</label>
+    <input id="senha-2fa-desativar" type="password" required maxlength="128"
+           autocomplete="current-password" class="largura-total">
+    <label class="rotulo" for="codigo-2fa-desativar">Código do app ou de recuperação</label>
+    <input id="codigo-2fa-desativar" type="text" required maxlength="32"
+           autocomplete="one-time-code" class="largura-total">
+    <p id="erro-2fa-desativar" class="fraco" role="alert"></p>
+    <button type="submit" class="perigo">Desativar 2FA</button>
+  </form>
+
+  <h2>Sessões e aparelhos</h2>
+  <div id="lista-sessoes"><p class="sub">Carregando…</p></div>
+  <p><button type="button" id="sair-de-tudo">Sair de todos os aparelhos</button></p>
+
   <h2>Excluir conta</h2>
   <p class="sub">Apaga a conta, as sessões e todos os times salvos. Não tem volta.</p>
   <form id="form-excluir">

@@ -18,21 +18,35 @@
 <li><strong>E-mail</strong> da conta;</li>
 <li><strong>Senha</strong> guardada só como hash Argon2id — ninguém, nem a gente, consegue ler sua senha;</li>
 <li><strong>Times salvos</strong> (nome do time e os Pokémon escolhidos);</li>
-<li><strong>Sessão</strong>: um cookie de login (httpOnly) com validade de 7 dias; no servidor guardamos só um código derivado dele, não o cookie em si.</li>
+<li><strong>Sessão</strong>: um cookie de login (httpOnly) com validade de 7 dias; no servidor guardamos só um código derivado dele, não o cookie em si. Para você reconhecer seus aparelhos, guardamos também a descrição do navegador (user-agent) e os horários de entrada/último uso de cada sessão — dá para encerrar qualquer uma na página <a href="/login.html">Entrar</a>;</li>
+<li><strong>2FA (opcional)</strong>: se você ativar a verificação em duas etapas, guardamos a chave do app autenticador e os códigos de recuperação só como hash;</li>
+<li><strong>E-mails transacionais</strong>: confirmação de e-mail e recuperação de senha usam links de uso único com validade curta; no servidor guardamos só um código derivado do link.</li>
 </ul>
+<p>O cookie de sessão é essencial para o login e é o único cookie do
+site — sem rastreadores, sem publicidade, sem analytics de terceiros.</p>
 <p>Sem conta, você usa o meta, o counter e o montador sem guardar nada seu.</p>
 <h2>O que a gente não faz</h2>
 <p>Não vendemos dados, não usamos rastreadores de publicidade e não pedimos
 CPF, telefone ou endereço. Dados de Pokémon (stats, tipos, artes) vêm da
-PokéAPI e das artes oficiais hospedadas no GitHub.</p>
+PokéAPI e das artes oficiais hospedadas no GitHub. A hospedagem é no
+Railway e, quando a confirmação/recuperação por e-mail estiver ativa,
+um provedor de envio de e-mail processa seu endereço só para entregar
+essas mensagens. Logs do servidor registram método, caminho e status
+das requisições (sem senha e sem token) para operação e segurança.</p>
 <h2>Seus direitos (LGPD)</h2>
-<p>Você pode <strong>excluir sua conta</strong> a qualquer momento na página
-<a href="/login.html">Entrar</a> — isso apaga e-mail, senha, sessões e todos
-os times salvos, sem volta. Para pedir acesso ou correção dos seus dados,
-fale com o responsável pelo site pelo canal onde você o conheceu.</p>
+<p>Você pode <strong>exportar seus dados</strong> (conta, sessões e times em
+JSON) e <strong>excluir sua conta</strong> a qualquer momento na página
+<a href="/login.html">Entrar</a> — a exclusão apaga e-mail, senha, sessões,
+2FA e todos os times salvos, sem volta. Sessões expiram em 7 dias e
+links de e-mail em até 24 horas. Backups do banco são mantidos por
+tempo limitado para recuperação de falhas e depois descartados; uma
+conta excluída some também dos backups ao fim desse ciclo. Para pedir
+acesso, correção ou qualquer direito da LGPD, fale com o responsável:
+<a href="mailto:contatomiguelwanzeler@gmail.com">contatomiguelwanzeler@gmail.com</a>.</p>
 <h2>Segurança</h2>
-<p>Senha com Argon2id, cookie de sessão httpOnly + SameSite, limite de
-tentativas de login e headers de segurança. Achou uma falha? Veja
+<p>Senha com Argon2id, cookie de sessão httpOnly + SameSite, 2FA
+opcional, limite de tentativas de login e headers de segurança.
+Achou uma falha? Veja
 <a href="/.well-known/security.txt">security.txt</a>.</p>
 </div>
 </main>

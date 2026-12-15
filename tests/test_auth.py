@@ -237,7 +237,11 @@ def test_ip_atras_de_proxy_so_com_confianca(cliente, monkeypatch):
     monkeypatch.delenv("POKEGG_TRUST_PROXY", raising=False)
     assert seguranca.ip_do_cliente(req) == "10.0.0.1"
     monkeypatch.setenv("POKEGG_TRUST_PROXY", "1")
-    # Último salto (o que a borda acrescentou), não o forjável primeiro.
-    assert seguranca.ip_do_cliente(req) == "203.0.113.9"
+    # Edge do Railway sobrescreve os headers: X-Real-IP manda; no
+    # X-Forwarded-For o cliente é o PRIMEIRO (depois vêm hops internos).
+    assert seguranca.ip_do_cliente(req) == "1.2.3.4"
+    req.headers["x-real-ip"] = "198.51.100.7"
+    assert seguranca.ip_do_cliente(req) == "198.51.100.7"
+    req.headers["x-real-ip"] = "lixo"
     req.headers["x-forwarded-for"] = "lixo"
     assert seguranca.ip_do_cliente(req) == "10.0.0.1"

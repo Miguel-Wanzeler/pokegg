@@ -5,3 +5,19 @@ backend/data_cache/
 .env
 backend/data/
 *.sqlite3
+
+# Segredos e dados nunca vão para o git (só o .env.example, sem valores)
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.db
+*.db-wal
+*.db-shm
+*.sqlite3-wal
+*.sqlite3-shm
+*.bak
+*backup*.db
+*backup*.sqlite3

@@ -161,23 +161,43 @@ def cliente_http():
                       if os.path.exists(bundle) else True)
             _cliente_http = httpx.Client(
                 timeout=8, trust_env=False, proxy=proxy, verify=verify,
-                follow_redirects=True,
+                # Redirect NÃO é seguido automaticamente: quem chama
+                # confere o destino contra uma whitelist de hosts
+                # (senão um upstream comprometido redireciona o
+                # servidor para rede interna — SSRF).
+                follow_redirects=False,
                 headers={"User-Agent": "PokeGG/1.0 (fan app; cache local)"})
         return _cliente_http
 
 
-def baixar_bytes(url, max_bytes=10 * 1024 * 1024):
-    """GET binário com teto de tamanho; None em qualquer falha."""
+def _host_permitido(url, hosts):
+    from urllib.parse import urlparse
+    partes = urlparse(url)
+    return partes.scheme == "https" and partes.hostname in hosts
+
+
+def baixar_bytes(url, max_bytes=2 * 1024 * 1024, hosts=()):
+    """GET binário com teto de tamanho e whitelist de hosts (inclusive
+    em redirect, no máx. 3 saltos); None em qualquer falha."""
     try:
-        with cliente_http().stream("GET", url) as resp:
-            resp.raise_for_status()
-            partes, total = [], 0
-            for pedaco in resp.iter_bytes():
-                total += len(pedaco)
-                if total > max_bytes:
-                    return None
-                partes.append(pedaco)
-            return b"".join(partes)
+        for _ in range(4):
+            if hosts and not _host_permitido(url, hosts):
+                return None
+            with cliente_http().stream("GET", url) as resp:
+                if resp.status_code in (301, 302, 303, 307, 308):
+                    destino = resp.headers.get("location", "")
+                    from urllib.parse import urljoin
+                    url = urljoin(url, destino)
+                    continue
+                resp.raise_for_status()
+                partes, total = [], 0
+                for pedaco in resp.iter_bytes():
+                    total += len(pedaco)
+                    if total > max_bytes:
+                        return None
+                    partes.append(pedaco)
+                return b"".join(partes)
+        return None
     except Exception:
         return None
 
@@ -195,10 +215,15 @@ class Pokedex:
     def _buscar(self, caminho):
         if self.cliente is not None:
             resp = self.cliente.get(f"{API}{caminho}")
-        else:
-            resp = cliente_http().get(f"{API}{caminho}")
-        resp.raise_for_status()
-        return resp.json()
+            resp.raise_for_status()
+            return resp.json()
+        # Rede real: host fixo pokeapi.co, sem redirect p/ fora e com
+        # teto de corpo (resposta gigante não estoura a memória).
+        bruto = baixar_bytes(f"{API}{caminho}", max_bytes=2 * 1024 * 1024,
+                             hosts={"pokeapi.co"})
+        if bruto is None:
+            raise RuntimeError("PokéAPI indisponível ou resposta inválida")
+        return json.loads(bruto.decode("utf-8"))
 
     def roster(self):
         caminho = BASE / "roster.json"
@@ -331,48 +356,71 @@ class Pokedex:
 
 _SPRITES = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon"
 _NEGATIVO_TTL = 24 * 3600
+_SPRITE_MAX_BYTES = 2 * 1024 * 1024  # maior arte real: ~215 KB
+_travas_sprite = {}
+_travas_sprite_lock = threading.Lock()
+
+
+def _trava_sprite(chave):
+    with _travas_sprite_lock:
+        return _travas_sprite.setdefault(chave, threading.Lock())
 
 
 def sprite_bytes(poke_id, animado=False):
     """(bytes, media_type) do sprite, ou None. Só ids do roster (quem chama
-    confere); busca uma vez e cacheia, inclusive o 'não existe' por 1 dia."""
+    confere); busca uma vez e cacheia, inclusive o 'não existe' por 1 dia.
+    Download serializado por id: rajada no mesmo sprite não vira rajada
+    no upstream nem escrita concorrente no mesmo arquivo."""
     pasta = CACHE_DIR / ("sprites-animados" if animado else "sprites")
     ext = "gif" if animado else "png"
     destino = pasta / f"{poke_id}.{ext}"
     media = "image/gif" if animado else "image/png"
-    try:
-        if destino.exists():
-            return destino.read_bytes(), media
-    except OSError:
-        pass
-    marcador = pasta / f"{poke_id}.404"
-    try:
-        if marcador.exists() and time.time() - marcador.stat().st_mtime < _NEGATIVO_TTL:
-            return None
-    except OSError:
-        pass
-    if animado:
-        urls = [f"{_SPRITES}/other/showdown/{poke_id}.gif",
-                f"{_SPRITES}/versions/generation-v/black-white/animated/{poke_id}.gif"]
-        magia = b"GIF8"
-    else:
-        urls = [f"{_SPRITES}/other/official-artwork/{poke_id}.png",
-                f"{_SPRITES}/{poke_id}.png"]
-        magia = b"\x89PNG"
-    dados = None
-    for url in urls:
-        bruto = baixar_bytes(url)
-        if bruto and bruto.startswith(magia):
-            dados = bruto
-            break
-    try:
-        pasta.mkdir(parents=True, exist_ok=True)
-        if dados:
-            tmp = pasta / f".{poke_id}.{os.getpid()}.{threading.get_ident()}.tmp"
-            tmp.write_bytes(dados)
-            tmp.replace(destino)
+    magia = b"GIF8" if animado else b"\x89PNG"
+
+    def do_cache():
+        try:
+            if destino.exists() and destino.stat().st_size <= _SPRITE_MAX_BYTES:
+                dados = destino.read_bytes()
+                if dados.startswith(magia):
+                    return dados, media
+        except OSError:
+            pass
+        return None
+
+    cacheado = do_cache()
+    if cacheado:
+        return cacheado
+    with _trava_sprite((poke_id, animado)):
+        cacheado = do_cache()  # outra thread pode ter baixado enquanto esperava
+        if cacheado:
+            return cacheado
+        marcador = pasta / f"{poke_id}.404"
+        try:
+            if marcador.exists() and time.time() - marcador.stat().st_mtime < _NEGATIVO_TTL:
+                return None
+        except OSError:
+            pass
+        if animado:
+            urls = [f"{_SPRITES}/other/showdown/{poke_id}.gif",
+                    f"{_SPRITES}/versions/generation-v/black-white/animated/{poke_id}.gif"]
         else:
-            marcador.write_bytes(b"")
-    except OSError:
-        log.warning("não consegui cachear sprite %s", poke_id, exc_info=True)
-    return (dados, media) if dados else None
+            urls = [f"{_SPRITES}/other/official-artwork/{poke_id}.png",
+                    f"{_SPRITES}/{poke_id}.png"]
+        dados = None
+        for url in urls:
+            bruto = baixar_bytes(url, max_bytes=_SPRITE_MAX_BYTES,
+                                 hosts={"raw.githubusercontent.com"})
+            if bruto and bruto.startswith(magia):
+                dados = bruto
+                break
+        try:
+            pasta.mkdir(parents=True, exist_ok=True)
+            if dados:
+                tmp = pasta / f".{poke_id}.{os.getpid()}.{threading.get_ident()}.tmp"
+                tmp.write_bytes(dados)
+                tmp.replace(destino)
+            else:
+                marcador.write_bytes(b"")
+        except OSError:
+            log.warning("não consegui cachear sprite %s", poke_id, exc_info=True)
+        return (dados, media) if dados else None

@@ -5,13 +5,20 @@ restritos, sprite com balde próprio (uma grade de cards pede dezenas de
 imagens de uma vez). Em memória e por instância — várias réplicas
 pediriam edge/Redis. Limites configuráveis por env.
 
-Atrás de proxy (Railway), request.client é o proxy: sem confiar no
-X-Forwarded-For todos os visitantes dividiriam o mesmo balde e o login
+Atrás de proxy (Railway), request.client é o proxy: sem confiar nos
+headers do edge todos os visitantes dividiriam o mesmo balde e o login
 travaria para todo mundo. A confiança liga com POKEGG_TRUST_PROXY=1 ou
-automaticamente no Railway (RAILWAY_ENVIRONMENT/RAILWAY_PUBLIC_DOMAIN,
-onde o edge é a única entrada); vale o ÚLTIMO IP do X-Forwarded-For (o
-que o proxy da borda acrescentou; o cliente não forja esse último salto).
-Fora disso, só ligue se o app só for alcançável pelo proxy.
+automaticamente no Railway (RAILWAY_ENVIRONMENT/RAILWAY_PUBLIC_DOMAIN).
+O edge público do Railway SOBRESCREVE X-Real-IP e X-Forwarded-For (o
+valor do cliente é substituído, não acrescentado) e recomenda
+X-Real-IP para rate limit; o X-Forwarded-For pode ter hops internos
+depois do cliente, por isso o último IP NÃO é o visitante. Usamos
+X-Real-IP e, na falta, o PRIMEIRO IP do X-Forwarded-For. Ressalva:
+tráfego pela rede privada (*.railway.internal) ou TCP proxy não passa
+pelo edge e pode forjar esses headers — só serviços confiáveis podem
+estar no mesmo ambiente Railway, e TCP proxy deve ficar desligado.
+Fora do Railway, POKEGG_TRUST_PROXY=1 só vale se o proxy sobrescrever
+X-Real-IP/X-Forwarded-For e o app só for alcançável por ele.
 """
 import hashlib
 import ipaddress
@@ -45,6 +52,7 @@ LIMITES = {
     "geral": (_limite("POKEGG_RL_GERAL", 180), 60),
     "auth": (_limite("POKEGG_RL_AUTH", 10), 300),
     "cadastro": (_limite("POKEGG_RL_CADASTRO", 10), 3600),
+    "email": (_limite("POKEGG_RL_EMAIL", 5), 3600),  # pedir e-mail (recuperar/reenviar)
     "sprite": (_limite("POKEGG_RL_SPRITE", 900), 60),
 }
 _janelas = defaultdict(deque)
@@ -61,9 +69,15 @@ def eh_producao():
 
 
 def _balde(caminho):
-    if caminho in ("/api/auth/login", "/api/auth/conta",
-                   "/api/auth/trocar-senha", "/api/auth/sair-de-tudo"):
-        return "auth"  # confirmar senha / revogar sessões: mesmo freio
+    if caminho in ("/api/auth/login", "/api/auth/login/2fa",
+                   "/api/auth/conta", "/api/auth/trocar-senha",
+                   "/api/auth/sair-de-tudo", "/api/auth/redefinir-senha",
+                   "/api/auth/confirmar-email") or caminho.startswith(
+            "/api/auth/2fa/"):
+        return "auth"  # confirmar senha/código / revogar sessões: mesmo freio
+    if caminho in ("/api/auth/recuperar-senha",
+                   "/api/auth/reenviar-confirmacao"):
+        return "email"  # cada pedido pode gerar um e-mail: freio próprio
     if caminho == "/api/auth/cadastro":
         return "cadastro"
     if caminho.startswith(("/api/sprite/", "/api/sprite-animado/")):
@@ -177,31 +191,53 @@ class LimiteCorpoMiddleware:
 
 
 def ip_do_cliente(request):
+    """IP real p/ rate limit. Com proxy confiável: X-Real-IP (o edge do
+    Railway sobrescreve e recomenda p/ isto), senão o primeiro IP do
+    X-Forwarded-For (hops seguintes são internos do proxy). Sem
+    confiança, header nenhum vale: é o IP da conexão."""
     if os.environ.get("POKEGG_TRUST_PROXY") == "1" or (
             os.environ.get("POKEGG_TRUST_PROXY") != "0"
             and (os.environ.get("RAILWAY_ENVIRONMENT")
                  or os.environ.get("RAILWAY_PUBLIC_DOMAIN"))):
+        candidatos = [request.headers.get("x-real-ip", "")]
         encaminhado = request.headers.get("x-forwarded-for", "")
         if encaminhado:
-            ultimo = encaminhado.rsplit(",", 1)[-1].strip()
+            candidatos.append(encaminhado.split(",", 1)[0])
+        for candidato in candidatos:
             try:
-                return str(ipaddress.ip_address(ultimo))
+                return str(ipaddress.ip_address(candidato.strip()))
             except ValueError:
-                pass
+                continue
     return request.client.host if request.client else "desconhecido"
 
 
 class SegurancaMiddleware(BaseHTTPMiddleware):
     async def dispatch(self, request: Request, call_next):
         caminho = request.url.path
-        # CSRF: POST/DELETE com Origin de outro host é recusado
-        # (cookie SameSite=Lax é a primeira barreira; isto é a segunda).
+        # CSRF (cookie SameSite=Lax é a 1ª barreira; isto é a 2ª/3ª):
+        # - Origin de outro host: recusa (pega até subdomínio irmão,
+        #   que SameSite=Lax pode tratar como same-site);
+        # - Sec-Fetch-Site cross-site/same-site: recusa mesmo sem Origin;
+        # - corpo em /api/ só como JSON: form simples de outro site não
+        #   consegue mandar application/json sem preflight CORS (que
+        #   não liberamos), então login-CSRF por form morre aqui.
         if request.method in ("POST", "PUT", "PATCH", "DELETE"):
             origem = request.headers.get("origin")
-            if origem and urlparse(origem).netloc != request.headers.get("host", ""):
+            fetch_site = request.headers.get("sec-fetch-site", "")
+            if (origem and urlparse(origem).netloc
+                    != request.headers.get("host", "")) or fetch_site in (
+                    "cross-site", "same-site"):
                 return self._com_headers(
                     JSONResponse({"detail": "Origem não permitida"}, status_code=403),
                     caminho)
+            if caminho.startswith("/api/") and (
+                    request.headers.get("content-length", "0") not in ("", "0")
+                    or "transfer-encoding" in request.headers):
+                tipo = request.headers.get("content-type", "").split(";")[0].strip()
+                if tipo != "application/json":
+                    return self._com_headers(
+                        JSONResponse({"detail": "Content-Type deve ser application/json"},
+                                     status_code=415), caminho)
         if caminho.startswith("/api/"):
             permitido, espera = _permitido(ip_do_cliente(request),
                                            _balde(caminho))
@@ -235,6 +271,9 @@ class SegurancaMiddleware(BaseHTTPMiddleware):
         h["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
         if caminho.startswith(("/api/sprite/", "/api/sprite-animado/")):
             h.setdefault("Cache-Control", "public, max-age=604800")
+            # Imagem de terceiro aberta direto na aba: sandbox total,
+            # mesmo se um dia o arquivo for um poliglota HTML/imagem.
+            h["Content-Security-Policy"] = "default-src 'none'; sandbox"
         elif caminho.startswith("/api/"):
             h["Cache-Control"] = "no-store"
         else:
