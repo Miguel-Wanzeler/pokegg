@@ -1,5 +1,5 @@
 # Versões pinadas (testadas); Dependabot propõe atualizações em PR com CI.
-fastapi==0.168.1
+fastapi==0.168.3
 uvicorn[standard]==0.57.0
 httpx==0.29.0
 argon2-cffi==25.1.0
