@@ -345,6 +345,11 @@ def _criar_schema(con):
             "totp_falhas": "INTEGER NOT NULL DEFAULT 0",
             "totp_ultima_falha_em": "REAL NOT NULL DEFAULT 0",
             "totp_bloqueado_ate": "REAL NOT NULL DEFAULT 0",
+            # Conta criada SEM provedor de e-mail (revisão 2026-12-21):
+            # a senha foi definida sem provar a caixa de entrada, então
+            # confirmar o e-mail depois é recuperação de posse — a
+            # senha antiga é invalidada (ver confirmar_email).
+            "criada_sem_provedor": "INTEGER NOT NULL DEFAULT 0",
         },
         "sessoes": {
             "ultimo_uso_em": "REAL NOT NULL DEFAULT 0",
@@ -357,6 +362,14 @@ def _criar_schema(con):
         for nome, tipo in novas.items():
             if nome not in existentes:
                 con.execute(f"ALTER TABLE {tabela} ADD COLUMN {nome} {tipo}")
+                if nome == "criada_sem_provedor":
+                    # Legadas já no banco, sem a marca: conta NÃO
+                    # confirmada é tratada como criada sem provedor
+                    # (default seguro — pode ser squatting). Conta já
+                    # confirmada não é mexida.
+                    con.execute(
+                        "UPDATE usuarios SET criada_sem_provedor = 1 "
+                        "WHERE email_confirmado = 0")
     con.commit()
 
 
@@ -375,14 +388,19 @@ def normalizar_email(email):
     return email.strip().lower()
 
 
-def cadastrar(email, senha, email_confirmado=True):
-    """Retorna id do usuário ou None se o e-mail já existir."""
+def cadastrar(email, senha, email_confirmado=True, criada_sem_provedor=False):
+    """Retorna id do usuário ou None se o e-mail já existir.
+    criada_sem_provedor marca conta cuja senha foi definida sem provar
+    a caixa de entrada (sem provedor p/ confirmar): ao confirmar o
+    e-mail, a posse é recuperada e a senha antiga morre."""
     con = conectar()
     try:
         cur = con.execute(
-            "INSERT INTO usuarios (email, senha_hash, criado_em, email_confirmado) "
-            "VALUES (?, ?, ?, ?)",
-            (email, _hash_senha(senha), time.time(), 1 if email_confirmado else 0))
+            "INSERT INTO usuarios (email, senha_hash, criado_em, "
+            "email_confirmado, criada_sem_provedor) VALUES (?, ?, ?, ?, ?)",
+            (email, _hash_senha(senha), time.time(),
+             1 if email_confirmado else 0,
+             1 if criada_sem_provedor else 0))
         con.commit()
         return cur.lastrowid
     except sqlite3.IntegrityError:
@@ -1027,11 +1045,70 @@ def consumir_token_email(token, tipo):
 
 
 def marcar_email_confirmado(usuario_id):
+    """Marca confirmado e limpa a marca pré-provedor. Uso: reset de
+    senha pelo link do e-mail (dono provou a caixa E definiu senha
+    nova). A confirmação comum passa por confirmar_email."""
     con = conectar()
     try:
-        con.execute("UPDATE usuarios SET email_confirmado = 1 WHERE id = ?",
-                    (usuario_id,))
+        con.execute("UPDATE usuarios SET email_confirmado = 1, "
+                    "criada_sem_provedor = 0 WHERE id = ?", (usuario_id,))
         con.commit()
+    finally:
+        con.close()
+
+
+def confirmar_email(usuario_id):
+    """Confirma o e-mail. Retorna (email, precisa_nova_senha) ou None.
+
+    Conta criada COM provedor: confirmação comum, a senha que a
+    pessoa acabou de criar continua valendo.
+
+    Conta criada SEM provedor (ou legada não confirmada na migração):
+    quem cadastrou pode não ser o dono do e-mail (squatting/
+    pré-sequestro). Confirmar é recuperação de posse: revoga todas
+    as sessões, invalida a senha antiga (hash de um segredo aleatório
+    que ninguém conhece), desliga 2FA/códigos que o cadastrante possa
+    ter ativado e exige senha nova pelo fluxo de recuperação. Sem
+    isto, o dono confirmaria e herdaria a conta com a senha — e as
+    sessões — de quem cadastrou o e-mail dele."""
+    con = conectar()
+    try:
+        con.execute("BEGIN IMMEDIATE")
+        linha = con.execute(
+            "SELECT email, email_confirmado, criada_sem_provedor "
+            "FROM usuarios WHERE id = ?", (usuario_id,)).fetchone()
+        if not linha:
+            con.rollback()
+            return None
+        precisa_nova_senha = bool(linha["criada_sem_provedor"]) \
+            and not linha["email_confirmado"]
+        if precisa_nova_senha:
+            con.execute(
+                "UPDATE usuarios SET email_confirmado = 1, "
+                "criada_sem_provedor = 0, senha_hash = ?, "
+                "totp_secret = NULL, totp_pendente = NULL, "
+                "totp_ultimo_contador = -1 WHERE id = ?",
+                (_hash_senha(secrets.token_urlsafe(32)), usuario_id))
+            _limpar_falhas_2fa(con, usuario_id)
+            con.execute("DELETE FROM sessoes WHERE usuario_id = ?",
+                        (usuario_id,))
+            con.execute("DELETE FROM desafios_2fa WHERE usuario_id = ?",
+                        (usuario_id,))
+            con.execute("DELETE FROM codigos_recuperacao "
+                        "WHERE usuario_id = ?", (usuario_id,))
+            # Tokens antigos morrem; o de recuperação p/ a senha nova
+            # é criado depois, por quem chama.
+            con.execute("DELETE FROM tokens_email WHERE usuario_id = ?",
+                        (usuario_id,))
+        else:
+            con.execute(
+                "UPDATE usuarios SET email_confirmado = 1, "
+                "criada_sem_provedor = 0 WHERE id = ?", (usuario_id,))
+        con.commit()
+        return linha["email"], precisa_nova_senha
+    except Exception:
+        con.rollback()
+        raise
     finally:
         con.close()
 
@@ -1105,12 +1182,13 @@ def conta_por_email(email):
     con = conectar()
     try:
         linha = con.execute(
-            "SELECT id, email_confirmado FROM usuarios WHERE email = ?",
-            (email,)).fetchone()
+            "SELECT id, email_confirmado, criada_sem_provedor "
+            "FROM usuarios WHERE email = ?", (email,)).fetchone()
         if not linha:
             return None
         return {"id": linha["id"],
-                "email_confirmado": bool(linha["email_confirmado"])}
+                "email_confirmado": bool(linha["email_confirmado"]),
+                "criada_sem_provedor": bool(linha["criada_sem_provedor"])}
     finally:
         con.close()
 

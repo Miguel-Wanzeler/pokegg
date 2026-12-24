@@ -335,7 +335,12 @@ def cadastro(corpo: CadastroIn, request: Request):
     provedor = email_envio.configurado()
     if provedor:
         auth.purgar_contas_nao_confirmadas()
-    usuario_id = auth.cadastrar(email, corpo.senha, email_confirmado=False)
+    # Sem provedor, a senha nasce sem provar a caixa de entrada:
+    # marca a conta p/ a confirmação futura ser recuperação de
+    # posse (senha antiga invalidada), não herança da senha de
+    # quem cadastrou — ver auth.confirmar_email.
+    usuario_id = auth.cadastrar(email, corpo.senha, email_confirmado=False,
+                                criada_sem_provedor=not provedor)
     if usuario_id is None:
         # Já existia: avisa o DONO pelo e-mail (com cooldown anti
         # spam-bomb), resposta HTTP igual à de cadastro novo.
@@ -616,8 +621,28 @@ def confirmar_email(corpo: TokenIn):
     usuario_id = auth.consumir_token_email(corpo.token, "confirmacao")
     if usuario_id is None:
         raise HTTPException(400, "Link inválido ou expirado.")
-    auth.marcar_email_confirmado(usuario_id)
-    return {"ok": True}
+    resultado = auth.confirmar_email(usuario_id)
+    if resultado is None:
+        raise HTTPException(400, "Link inválido ou expirado.")
+    email, precisa_nova_senha = resultado
+    if not precisa_nova_senha:
+        return {"ok": True, "precisa_nova_senha": False,
+                "detail": "E-mail confirmado. Obrigado!"}
+    # Conta pré-provedor: a senha antiga já foi invalidada e as
+    # sessões revogadas (auth.confirmar_email). O dono define a
+    # senha nova pelo link de recuperação enviado ao e-mail que
+    # ele acabou de provar ser dele.
+    token = auth.criar_token_email(usuario_id, "recuperacao", 3600)
+    if token:
+        email_envio.enviar_definir_senha_apos_confirmacao(email, token)
+    return {"ok": True, "precisa_nova_senha": True,
+            "detail": "E-mail confirmado. Por segurança, como essa "
+                      "conta foi criada antes da confirmação por "
+                      "e-mail existir, a senha antiga foi desativada "
+                      "e as sessões foram encerradas. Enviamos um "
+                      "link para o seu e-mail para você criar uma "
+                      "senha nova. Se não chegar, use 'Esqueci "
+                      "minha senha' na tela de entrar."}
 
 
 class ReenviarIn(BaseModel):

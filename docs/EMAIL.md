@@ -1,8 +1,44 @@
 # E-mail de confirmação e recuperação — o que o Miguel cadastra
 
 O código já está pronto (`backend/email_envio.py`, presets via env).
-**Nada é enviado nem simulado sem provedor configurado.** O que falta
-é só cadastro externo do Miguel — este documento é o passo a passo.
+**Nada é enviado nem simulado sem provedor configurado.**
+
+## Ligar agora reaproveitando o Brevo do Cartas Pocket (passo do Miguel)
+
+O remetente `contatomiguelwanzeler@gmail.com` já está verificado no
+Brevo do Cartas Pocket, então **não precisa de domínio novo para
+começar** (pode cair em spam no início; domínio próprio continua
+recomendado depois, ver abaixo). No Railway, copie os valores do
+serviço **cartas-pocket** para o serviço **pokegg**, trocando só o
+nome da variável (os nomes do Cartas Pocket são os de
+`backend/correio.py` de lá):
+
+| No cartas-pocket (origem) | No pokegg (destino) |
+| --- | --- |
+| — (valor fixo) | `POKEGG_EMAIL_PROVIDER=brevo` |
+| `EMAIL_SMTP_USUARIO` | `POKEGG_SMTP_USER` |
+| `EMAIL_SMTP_SENHA` | `POKEGG_SMTP_PASSWORD` |
+| `EMAIL_REMETENTE` | `POKEGG_SMTP_FROM` |
+| — (valor fixo) | `POKEGG_PUBLIC_URL=https://pokegg-production.up.railway.app` |
+
+Confira antes que o `EMAIL_SMTP_HOST` do cartas-pocket é o do Brevo
+(`smtp-relay.brevo.com`); se lá estiver outro provedor (ex.: Resend),
+não copie — fale com o Thresh. Não cole os valores em chat nem em
+código: só nas variáveis do Railway. Depois de salvar, o serviço
+reinicia e vale o roteiro "Como testar depois de ligar", abaixo.
+
+## Conta criada antes do provedor (pré-sequestro)
+
+Conta cadastrada **sem provedor** teve a senha definida sem provar a
+caixa de entrada — pode ser o dono ou alguém que cadastrou o e-mail
+de outra pessoa. Por isso, quando essa conta confirma o e-mail, a
+confirmação é **recuperação de posse**: as sessões são revogadas, a
+senha antiga é desativada (ninguém entra com ela, nem quem cadastrou),
+2FA/códigos antigos são desligados e chega um segundo link, no e-mail
+confirmado, para o dono **criar uma senha nova**. Conta criada já com
+o provedor ativo confirma normalmente e entra com a senha que acabou
+de criar. Contas antigas não confirmadas que já estavam no banco são
+tratadas como pré-provedor (default seguro da migração).
 
 ## O pré-requisito honesto: um domínio seu
 
@@ -18,9 +54,12 @@ O subdomínio `pokegg-production.up.railway.app` não serve: o DNS dele
    a conta nasce **não confirmada** (a tela avisa), pode entrar e
    salvar times, mas **não há recuperação de senha**. Quando o
    provedor ligar, toda conta não confirmada passa a precisar
-   confirmar pelo link antes de logar — inclusive quem tiver
-   cadastrado e-mail alheio perde o acesso, e o dono do e-mail
-   recupera a conta pela caixa de entrada. Conta que nunca confirmar
+   confirmar pelo link antes de logar — e, por ter sido criada sem
+   provedor, confirmar desativa a senha antiga e exige senha nova
+   pelo link enviado ao e-mail confirmado (ver "Conta criada antes
+   do provedor", acima): quem cadastrou e-mail alheio perde o
+   acesso e o dono recupera a conta pela caixa de entrada. Conta
+   que nunca confirmar
    em 7 dias (com provedor ativo) é apagada e libera o e-mail.
 
 Não use Gmail pessoal com senha de app como remetente: mistura sua
@@ -90,10 +129,12 @@ Sem `POKEGG_EMAIL_PROVIDER`, defina `POKEGG_SMTP_HOST`,
 3. Teste "Esqueci minha senha" e o reset completo.
 4. Cadastre de novo o mesmo e-mail: a tela responde igualzinho
    (não enumera conta) e o dono recebe o aviso por e-mail.
-5. Contas criadas **antes** de o provedor ligar: nascem/ficam não
+5. Contas criadas **antes** de o provedor ligar: ficam não
    confirmadas e vão precisar confirmar no próximo login (botão
-   "Reenviar e-mail de confirmação" na tela de login). Avise quem já
-   tiver conta, se houver alguém além de você.
+   "Reenviar e-mail de confirmação" na tela de login). Ao confirmar,
+   a senha antiga é desativada e chega um link para criar senha
+   nova — avise quem já tiver conta, se houver alguém além de você,
+   para não estranhar a troca obrigatória.
 
 ## Comportamento com provedor ativo (resumo)
 
@@ -101,6 +142,9 @@ Sem `POKEGG_EMAIL_PROVIDER`, defina `POKEGG_SMTP_HOST`,
   link de confirmação (24h, uso único) para conta nova; aviso para o
   dono se o e-mail já tinha conta.
 - Login: só depois de confirmar (403 com botão de reenvio).
+- Conta pré-provedor ao confirmar: sessões revogadas, senha antiga
+  desativada, 2FA antigo desligado e link p/ criar senha nova no
+  e-mail confirmado (1h, uso único; vencido, "Esqueci minha senha").
 - Reenvio de confirmação e recuperação: resposta sempre genérica,
   cooldown de 15 min por conta, rate limit por IP.
 - Conta não confirmada há mais de 7 dias é apagada (libera o e-mail).

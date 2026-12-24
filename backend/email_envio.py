@@ -140,6 +140,28 @@ def enviar_recuperacao(destino, token):
         "continua a mesma.\n")
 
 
+def enviar_definir_senha_apos_confirmacao(destino, token):
+    """Conta criada antes do provedor confirmou o e-mail: a senha
+    antiga foi desativada (podia ser de quem cadastrou o e-mail de
+    outra pessoa) e o dono cria a dele por este link. Diferente da
+    recuperação comum, aqui NÃO vale dizer "ignore, senha continua
+    a mesma" — ela já não vale."""
+    cfg = _config()
+    if not cfg:
+        return False
+    link = f"{cfg['publica']}/recuperar.html#token={quote(token)}"
+    return _despachar(
+        destino, "Crie sua senha nova no PokeGG",
+        "Oi! Você confirmou o e-mail da sua conta no PokeGG.\n\n"
+        "Como essa conta foi criada antes da confirmação por e-mail "
+        "existir, por segurança a senha antiga foi desativada e "
+        "todas as sessões foram encerradas. Para entrar, crie uma "
+        "senha nova neste link (vale por 1 hora, uso único):\n\n"
+        f"{link}\n\n"
+        "Se o link vencer, peça outro em \"Esqueci minha senha\" "
+        "na tela de entrar.\n")
+
+
 def enviar_aviso_cadastro_existente(destino):
     """Cadastro tentado num e-mail que já tem conta: quem recebe o
     aviso é o DONO do e-mail, e a resposta HTTP é idêntica à de um
