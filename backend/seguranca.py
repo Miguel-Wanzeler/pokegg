@@ -117,16 +117,21 @@ def _permitido(chave, balde):
         try:
             import auth  # tardio: auth não importa seguranca
             maximo, janela = LIMITES[balde]
-            if balde == "cadastro":
-                # Teto global anti-spam: botnet trocando de IP não
-                # cria conta sem parar (conta sem e-mail confirmado
-                # nem loga quando há provedor; isto limita o resto).
-                ok, espera = auth.rate_limit_permitido(
-                    "cadastro_global", "global",
-                    _limite("POKEGG_RL_CADASTRO_GLOBAL", 100), 3600)
-                if not ok:
-                    return False, espera
-            return auth.rate_limit_permitido(balde, chave, maximo, janela)
+            # Limite por IP PRIMEIRO (revisão 2026-12-21): só quem
+            # passa no teto do próprio IP consome o teto global.
+            # Antes o global era consumido antes, e um IP só queimava
+            # as 100 vagas/hora com pedidos que o limite dele (10/h)
+            # já barraria — DoS de cadastro para todo mundo.
+            ok, espera = auth.rate_limit_permitido(balde, chave, maximo, janela)
+            if not ok or balde != "cadastro":
+                return ok, espera
+            # Teto global anti-spam: botnet trocando de IP não cria
+            # conta sem parar (conta sem e-mail confirmado nem loga
+            # quando há provedor; isto limita o resto). Um IP só
+            # consome no máximo o teto dele do global.
+            return auth.rate_limit_permitido(
+                "cadastro_global", "global",
+                _limite("POKEGG_RL_CADASTRO_GLOBAL", 100), 3600)
         except Exception:
             log.exception("rate limit persistente falhou; usando memória")
     global _chamadas
@@ -139,15 +144,26 @@ def _permitido(chave, balde):
     while fila and fila[0] <= agora - janela:
         fila.popleft()
     if len(fila) >= maximo:
+        # Barrado pelo IP: NÃO consome o global (mesma ordem do banco).
         return False, max(1, int(fila[0] + janela - agora) + 1)
     fila.append(agora)
+    if balde == "cadastro":
+        # Fallback em memória mantém o teto global, consumido só
+        # depois do limite por IP passar.
+        global_maximo = _limite("POKEGG_RL_CADASTRO_GLOBAL", 100)
+        fila_global = _janelas[("cadastro_global", "global")]
+        while fila_global and fila_global[0] <= agora - 3600:
+            fila_global.popleft()
+        if len(fila_global) >= global_maximo:
+            return False, max(1, int(fila_global[0] + 3600 - agora) + 1)
+        fila_global.append(agora)
     return True, 0
 
 
 def _podar(agora):
     for chave in list(_janelas):
         fila = _janelas[chave]
-        janela = LIMITES[chave[0]][1]
+        janela = 3600 if chave[0] == "cadastro_global" else LIMITES[chave[0]][1]
         while fila and fila[0] <= agora - janela:
             fila.popleft()
         if not fila:

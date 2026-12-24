@@ -247,9 +247,11 @@ async function confirmarEmailDoLink() {
   if (!achado) return;
   history.replaceState(null, "", location.pathname);
   try {
-    await postJson("/api/auth/confirmar-email",
+    const dados = await postJson("/api/auth/confirmar-email",
       { token: decodeURIComponent(achado[1]) });
-    aviso("E-mail confirmado. Obrigado!");
+    // Conta criada antes da confirmação por e-mail: a senha antiga
+    // foi desativada e chega um link p/ criar a nova (detail explica).
+    aviso(dados.detail || "E-mail confirmado. Obrigado!");
   } catch (e) {
     aviso(`Não deu para confirmar: ${e.message}`);
   }
